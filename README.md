@@ -7,7 +7,7 @@
 Живая следящая платформа · оффлайн-анализ стрижей · аналитический слой
 
 [![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/release/python-3119/)
-[![Tests](https://img.shields.io/badge/tests-132%20passed-brightgreen.svg)](#-тестирование)
+[![Tests](https://img.shields.io/badge/tests-166%20passed-brightgreen.svg)](#-тестирование)
 [![Lint](https://img.shields.io/badge/ruff-clean-brightgreen.svg)](https://github.com/astral-sh/ruff)
 [![License](https://img.shields.io/badge/license-TBD-lightgrey.svg)](#-лицензия)
 
@@ -67,15 +67,16 @@ flowchart TD
 
 ## 📍 Состояние
 
-| Слой | Что готово | Тесты |
+| Слой | Что готово | Статус |
 |---|---|---|
-| **core** | геометрия, интерфейсы, телеметрия (база+расширения), MOG2-детектор, MOT-трекер (Hungarian), Калман CV/CA + **IMM (coordinated-turn)** | ✅ |
+| **core** | геометрия, интерфейсы, телеметрия (база+расширения), MOG2-детектор, MOT-трекер (Hungarian + **per-track IMM**: сглаживание/предсказание/coast), Калман CV/CA/IMM | ✅ |
 | **platform (A)** | модель цели/сенсора/платформы/дальномера, оценка+упреждение, PBVS/IBVS, автомат, замкнутый контур, карта работоспособности | ✅ |
-| **swifts (B)** | видео-источник, detect+track over video, аудио (ffmpeg→wav, спектрограмма, детекция вскриков), **аудиовизуальная связка** | ✅ |
-| **analysis** | динамика преследования, экономика перехвата, полёт стрижей | ⬜ (параллельно) |
+| **swifts (B)** | видео-источник, detect+track, аудио (ffmpeg→wav, спектрограмма, вскрики 4–9 кГц), аудиовизуальная связка, **отчёт-картинка** + аннотир. видео | ✅ |
+| **analysis** | полёт стрижей, динамика погони (pure vs PN), экономика перехвата (асимметрия + распределение сенсоров) | ✅ |
+| **bench** | сравнение трекинга с эталонами (Norfair) — независимая валидация | ✅ |
 
-**132 теста зелёных, ruff чист.** Sim-реализации стоят за всеми интерфейсами ядра —
-управление работает sim→железо без правок.
+**166 тестов зелёных, ruff чист.** Sim-реализации стоят за всеми интерфейсами ядра —
+управление работает sim→железо без правок. Проверено на реальных клипах стрижей.
 
 ---
 
@@ -98,10 +99,13 @@ skyeye/
 ├── swifts/                     # ВЕТКА B — оффлайн-анализ стрижей
 │   ├── video_source.py · pipeline.py
 │   ├── audio.py · spectro.py · calls.py
-│   └── audiovisual.py          # связка полёт ↔ крик (оригинальный вклад)
-├── analysis/                   # параллельно: pursuit_dynamics, interception_economics, flight
+│   ├── audiovisual.py          # связка полёт ↔ крик (оригинальный вклад)
+│   ├── report.py               # отчёт-картинка (matplotlib таймлайн)
+│   └── visualize.py            # аннотир. видео + спектрограмма (opencv)
+├── analysis/                   # flight · pursuit_dynamics (pure/PN) · interception_economics
 ├── simulation/                 # target_sim (+swift) · sensor_sim · platform_sim · range_finder_sim
 └── params.py
+bench/                          # сравнение с эталонами (compare, adapters, Norfair/TRex runners)
 params.yaml · main_platform.py · main_swifts.py
 ```
 
@@ -117,7 +121,9 @@ py -3.11 -m venv .venv
 ```
 
 Экстры: `perception` (opencv, scipy — детектор+MOT), `swifts` (soundfile, librosa,
-imageio-ffmpeg — аудио ветки B), `yolo` (опц. альтернативный детектор), `dev` (pytest, ruff).
+imageio-ffmpeg, matplotlib — аудио + отчёт ветки B), `yolo` (опц. альтернативный
+детектор), `dev` (pytest, ruff). Эталоны для bench (Norfair) ставятся в **отдельный**
+`.venv-bench` (Norfair пинит numpy<2 — нельзя в рабочий venv).
 
 ---
 
@@ -133,12 +139,14 @@ imageio-ffmpeg — аудио ветки B), `yolo` (опц. альтернат�
 .venv\Scripts\python.exe main_platform.py               # stub-пайплайн → runs/stub.csv
 
 # ВЕТКА B — анализ клипа
-.venv\Scripts\python.exe main_swifts.py <video> [out.csv]   # детекция+трекинг → CSV
+.venv\Scripts\python.exe main_swifts.py <video> [out.csv]              # детекция+трекинг → CSV
+.venv\Scripts\python.exe -m skyeye.swifts.report <video> [out.png]    # отчёт-таймлайн полёт↔крик
+.venv\Scripts\python.exe -m skyeye.swifts.visualize <video> [dir]     # аннотир. видео + спектрограмма
 ```
 
 Аудиовизуальная связка — `skyeye.swifts.audiovisual.analyze_clip(video)`:
 видео → треки + крики → совмещённый ряд (`t_ms`, n_tracks, mean_speed, band_energy,
-call_event) + корреляция «крик ↔ динамика полёта».
+call_event) + корреляция «крик ↔ динамика полёта». `report.py` рисует это одной картинкой.
 
 ---
 
@@ -162,20 +170,42 @@ pan_actual, tilt_cmd, tilt_actual, range_m, range_source, state`; ветка B �
   для всех профилей (лид точно гасит задержку на постоянной скорости).
 - **Манёвр (уклонение)** — CV-лид срывается на быстрых целях → мотивирует **IMM**
   (coordinated-turn), который держит поворот заметно лучше CV.
-- **Ветка B** — связка «полёт ↔ крик» из одного клипа: готового решения нет, это
-  оригинальная часть проекта.
+- **Ветка B на реальных клипах** — ~6 стрижей/кадр (медиана), вскрики чётко ловятся
+  (пик/медиана полосы 4–9 кГц до 259×). Связка «полёт ↔ крик»: со-возникновение локально
+  по событию (визжащая гонка), глобально корреляция слабая.
+- **Валидация трекинга** — на тех же детекциях наш трекер ≈ **Norfair** (зрелый сторонний):
+  97.6% совпадений точек, ~2.2 px, корреляция счёта/кадр 0.94. Трекинг корректен,
+  подтверждено независимо. (TRex оценён и снят — GUI/GPU-only, виснет на длинных клипах.)
+
+---
+
+## 📐 Бенчмарк / валидация
+
+Трекинг сверяется с эталонными трекерами **на тех же детекциях** (изолирует слой
+ассоциации) — без ручной разметки, по взаимному согласию:
+
+```powershell
+# эталоны — в ОТДЕЛЬНОМ venv (.venv-bench), чтобы не ломать рабочий (Norfair пинит numpy<2)
+.venv\Scripts\python.exe -m bench.export_detections <video> runs\bench   # наши детекции + треки
+.venv-bench\Scripts\python.exe bench\norfair_run.py runs\bench\detections.csv runs\bench\norfair.csv
+.venv\Scripts\python.exe -m bench.run_norfair_comparison runs\bench\ours_tracks.csv runs\bench\norfair.csv
+```
+
+`bench/compare.py` даёт метрики согласия (match_frac, mean_match_dist, count_corr).
+Адаптеры под другие эталоны — `bench/adapters/`.
 
 ---
 
 ## 🧪 Тестирование
 
 ```powershell
-.venv\Scripts\python.exe -m pytest    # 132 passed
+.venv\Scripts\python.exe -m pytest    # 166 passed
 ```
 
 core: геометрия, телеметрия, интерфейсы, MOG2, MOT, IMM. platform: цель/сенсор/привод,
 Калман, упреждение, наведение, контур, миссия+карта. swifts: видео-источник, пайплайн,
-аудио (детекция вскриков, extract через ffmpeg), аудиовизуальная связка end-to-end.
+аудио (вскрики, extract через ffmpeg), аудиовизуальная связка, отчёт. analysis: погоня,
+экономика, полёт. bench: harness сравнения + TRex/Norfair-адаптеры.
 
 ---
 
@@ -192,8 +222,9 @@ core: геометрия, телеметрия, интерфейсы, MOG2, MOT,
 
 | Проект | Роль |
 |---|---|
+| [Norfair](https://github.com/tryolabs/norfair) | **эталон MOT** для валидации трекинга (принят; сверка на тех же детекциях) |
 | [Anti-UAV](https://anti-uav.github.io) | датасеты воздушных целей (ветка A, детектор) |
-| [TRex](https://github.com/mooch443/trex) / [idtracker.ai](https://gitlab.com/polavieja_lab/idtrackerai) | эталон MOT стаи (сравнение с нашим baseline) |
+| [TRex](https://github.com/mooch443/trex) / [idtracker.ai](https://gitlab.com/polavieja_lab/idtrackerai) | оценены как MOT-эталон; TRex снят (GUI/GPU-only, виснет на длинных клипах), idtracker.ai — арена/фикс-N |
 | [BirdNET](https://github.com/birdnet-team/birdnet) | видовая детекция по звуку (роль отделена от линии активности) |
 | PID / visual servoing OpenCV | контур удержания цели в центре кадра |
 
