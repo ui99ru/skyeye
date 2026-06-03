@@ -96,7 +96,22 @@
       "PowerShell($env:PYTHONNOUSERSITE=1; & \"C:\\\\miniconda3\\\\Scripts\\\\conda.exe\" create -y -n trex --override-channels -c trexing -c conda-forge trex 2>&1 | Tee-Object -FilePath C:\\\\Temp\\\\trex_install.log | Select-Object -Last 5)",
       "Bash(.venv/Scripts/python.exe -m pytest tests/test_bench_compare.py -q)",
       "Bash(tail -6 /c/Temp/trex_install.log 2>&1; echo \"---\"; ls /c/miniconda3/envs/ 2>&1)",
-      "Read(//c/miniconda3/envs//**)"
+      "Read(//c/miniconda3/envs//**)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_v.py)",
+      "Bash(/c/miniconda3/envs/trex/Library/bin/trex.exe --version)",
+      "Bash(/c/miniconda3/envs/trex/Scripts/trex --help)",
+      "Bash(PYTHONNOUSERSITE=1 /c/miniconda3/Scripts/conda.exe list -n trex)",
+      "Bash(timeout 30 /c/miniconda3/envs/trex/bin/trex.exe -h)",
+      "Bash(timeout 25 /c/miniconda3/envs/trex/bin/trex.exe -version)",
+      "Bash(timeout 25 /c/miniconda3/envs/trex/bin/trex.exe -h)",
+      "Bash(echo \"rc=$?\")",
+      "Bash(timeout 150 /c/miniconda3/envs/trex/bin/trex.exe -i \"D:/Prj/skyeye/data/video/2026-06-03 19-54-25.MP4\" -o swift5 -nowindow -auto_quit -track_max_individuals 30)",
+      "Bash(timeout 20 /c/miniconda3/envs/trex/bin/trex.exe -i \"D:/Prj/skyeye/data/video/2026-06-03 19-54-25.MP4\")",
+      "Bash(timeout 20 /c/miniconda3/envs/trex/bin/trex.exe -p)",
+      "Bash(timeout 120 /c/miniconda3/envs/trex/bin/pvconvert.exe -i \"D:/Prj/skyeye/data/video/2026-06-03 19-54-25.MP4\" -o \"D:/Prj/skyeye/runs/trex/swift5\" -nowindow)",
+      "Bash(awk '{print $5, $9}')",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_bench_trex.py -q)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m bench.run_trex_comparison \"data/video/2026-06-03 19-54-25.MP4\" \"runs/trex/data\")"
     ],
     "additionalDirectories": [
       "D:\\Prj\\skyeye\\runs"
