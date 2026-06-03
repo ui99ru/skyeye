@@ -19,3 +19,31 @@ camera_fov_deg:           {value: 66,   status: assumed, next: H1}   # Pi Camera
 camera_width_px:          {value: 1920, status: assumed, next: H1}
 camera_height_px:         {value: 1080, status: assumed, next: H1}
 camera_fps:               {value: 60,   status: assumed, next: H1}
+
+# --- Branch C: active engagement (turret brief 2.1, restored as opt-in branch) ---
+# Ballistics (brief §2.2 / §12.3). muzzle_velocity_mps is the EFFECTIVE average
+# velocity that reproduces the brief's measured time-of-flight table
+# (20 m→0.23 s, 30 m→0.345 s, 40 m→0.46 s); drag is folded into it, not a
+# separate term, since over ≤40 m the table is consistent with constant v.
+muzzle_velocity_mps:        {value: 87,    status: assumed, next: H9}   # reproduces TOF table
+ball_mass_g:                {value: 3.0,   status: assumed, next: H9}   # §2.2 projectile spec
+ball_diameter_mm:           {value: 17.3,  status: assumed, next: H9}   # §2.2 projectile spec
+trigger_delay_s:            {value: 0.035, status: assumed, next: H9}   # §12.3 constant solenoid delay
+
+# Fire control (brief §5).
+gimbal_fire_tolerance_deg:  {value: 2.0,   status: assumed, next: H10}  # ±2° FIRE window
+fire_confidence_threshold:  {value: 0.6,   status: assumed, next: H10}  # §5 abort below this
+abort_low_conf_s:           {value: 0.5,   status: assumed, next: H10}  # >500 ms low-conf -> ABORT
+max_engagement_range_m:     {value: 50,    status: assumed, next: H10}  # §1 working envelope
+allowed_sector_half_deg:    {value: 40,    status: assumed, next: H10}  # half-sector each side of bore
+
+# Error budget (brief §7), sigmas. range_error_pct above is reused for the lead term.
+kalman_pred_sigma_m:        {value: 0.75,  status: assumed, next: H10}  # §7 ±0.5-1 m
+gimbal_point_sigma_deg:     {value: 1.0,   status: assumed, next: H10}  # §7 ±1-2°
+wind_sigma_m:               {value: 0.5,   status: assumed, next: H10}  # §7 3 m/s -> ±0.3-0.7 m
+no_rangefinder_error_pct:   {value: 30,    status: assumed, next: H7}   # §7 size-only dist error ±20-40%
+target_eff_size_factor:     {value: 0.5,   status: assumed, next: H10}  # hit radius = factor * wingspan
+
+# Weapon calibration (brief §8). Linear-in-range placeholders until measured.
+dispersion_sigma_m_at_30m:  {value: 0.3,   status: assumed, next: H9}   # §8/§11 success gate σ<0.3 m @30m
+systematic_offset_m_at_30m: {value: 0.1,   status: assumed, next: H9}   # placeholder until measured

@@ -7,7 +7,7 @@
 Живая следящая платформа · оффлайн-анализ стрижей · аналитический слой
 
 [![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/release/python-3119/)
-[![Tests](https://img.shields.io/badge/tests-166%20passed-brightgreen.svg)](#-тестирование)
+[![Tests](https://img.shields.io/badge/tests-195%20passed-brightgreen.svg)](#-тестирование)
 [![Lint](https://img.shields.io/badge/ruff-clean-brightgreen.svg)](https://github.com/astral-sh/ruff)
 [![License](https://img.shields.io/badge/license-TBD-lightgrey.svg)](#-лицензия)
 
@@ -27,6 +27,10 @@
   детекция вскриков (~4–9 кГц), **аудиовизуальная связка** «полёт ↔ крик» из одного клипа.
 - **Аналитический слой** — динамика преследования, экономика перехвата, анализ полёта
   стрижей; на симуляции/записях, к приводам не привязан.
+- **Ветка C — активный перехват** (опц., бриф 2.1). Аддитивно поверх ядра: баллистика +
+  точка перехвата, fail-safe автомат огня (SAFE/IDLE/SEARCH/TRACK/AIM/FIRE с `ABORT при
+  «человек в зоне»`), калибровка маркера, бюджет ошибок и матрица вероятности поражения.
+  Всё в **симуляции** для НИР/закрытого полигона (бриф §19); ветка A не затронута.
 
 Спецификации: [analytics/tracking_platform_brief.md](analytics/tracking_platform_brief.md)
 (бриф v3.0), [analytics/implementation_plan.md](analytics/implementation_plan.md),
@@ -73,9 +77,10 @@ flowchart TD
 | **platform (A)** | модель цели/сенсора/платформы/дальномера, оценка+упреждение, PBVS/IBVS, автомат, замкнутый контур, карта работоспособности | ✅ |
 | **swifts (B)** | видео-источник, detect+track, аудио (ffmpeg→wav, спектрограмма, вскрики 4–9 кГц), аудиовизуальная связка, **отчёт-картинка** + аннотир. видео | ✅ |
 | **analysis** | полёт стрижей, динамика погони (pure vs PN), экономика перехвата (асимметрия + распределение сенсоров) | ✅ |
+| **firing (C)** | баллистика (TOF/снос/перехват), бюджет ошибок + P(hit), калибровка, fail-safe автомат огня, sim-спуск, матрица §11 | ✅ |
 | **bench** | сравнение трекинга с эталонами (Norfair) — независимая валидация | ✅ |
 
-**166 тестов зелёных, ruff чист.** Sim-реализации стоят за всеми интерфейсами ядра —
+**195 тестов зелёных, ruff чист.** Sim-реализации стоят за всеми интерфейсами ядра —
 управление работает sim→железо без правок. Проверено на реальных клипах стрижей.
 
 ---
@@ -103,10 +108,14 @@ skyeye/
 │   ├── report.py               # отчёт-картинка (matplotlib таймлайн)
 │   └── visualize.py            # аннотир. видео + спектрограмма (opencv)
 ├── analysis/                   # flight · pursuit_dynamics (pure/PN) · interception_economics
-├── simulation/                 # target_sim (+swift) · sensor_sim · platform_sim · range_finder_sim
+├── firing/                     # ВЕТКА C — активный перехват (опц., бриф 2.1)
+│   ├── ballistics.py           # TOF · снос · solve_intercept (фикс-точка)
+│   ├── error_budget.py         # RSS-бюджет (§7) + P(hit) (Rayleigh/CEP)
+│   ├── calibration.py · fire_control.py (§5) · telemetry.py · engagement.py (матрица §11)
+├── simulation/                 # target_sim (+swift) · sensor_sim · platform_sim · range_finder_sim · trigger_sim
 └── params.py
 bench/                          # сравнение с эталонами (compare, adapters, Norfair/TRex runners)
-params.yaml · main_platform.py · main_swifts.py
+params.yaml · main_platform.py · main_swifts.py · main_firing.py
 ```
 
 ---
@@ -142,6 +151,10 @@ imageio-ffmpeg, matplotlib — аудио + отчёт ветки B), `yolo` (о
 .venv\Scripts\python.exe main_swifts.py <video> [out.csv]              # детекция+трекинг → CSV
 .venv\Scripts\python.exe -m skyeye.swifts.report <video> [out.png]    # отчёт-таймлайн полёт↔крик
 .venv\Scripts\python.exe -m skyeye.swifts.visualize <video> [dir]     # аннотир. видео + спектрограмма
+
+# ВЕТКА C — активный перехват (sim)
+.venv\Scripts\python.exe main_firing.py                  # один прогон → runs/firing.csv + meta.json
+.venv\Scripts\python.exe -m skyeye.firing.engagement     # матрица вероятности поражения vs бриф §11
 ```
 
 Аудиовизуальная связка — `skyeye.swifts.audiovisual.analyze_clip(video)`:
@@ -176,6 +189,12 @@ pan_actual, tilt_cmd, tilt_actual, range_m, range_source, state`; ветка B �
 - **Валидация трекинга** — на тех же детекциях наш трекер ≈ **Norfair** (зрелый сторонний):
   97.6% совпадений точек, ~2.2 px, корреляция счёта/кадр 0.94. Трекинг корректен,
   подтверждено независимо. (TRex оценён и снят — GUI/GPU-only, виснет на длинных клипах.)
+- **Ветка C, бюджет ошибок** — баллистика воспроизводит таблицу TOF брифа (v₀≈87 м/с:
+  0.23/0.345/0.46 с на 20/30/40 м). Но при заложенных в бриф §7 сигмах (особенно дальномер
+  5%) одиночная вероятность поражения **много ниже** целей §11: дальность — узкое место
+  (дальномер поднимает аналитический P(hit) ~×10 против оценки по размеру). Это
+  количественно подтверждает тезис §7, а не противоречит ему — матрица честно помечает
+  ячейки `miss`.
 
 ---
 
@@ -199,13 +218,15 @@ pan_actual, tilt_cmd, tilt_actual, range_m, range_source, state`; ветка B �
 ## 🧪 Тестирование
 
 ```powershell
-.venv\Scripts\python.exe -m pytest    # 166 passed
+.venv\Scripts\python.exe -m pytest    # 195 passed
 ```
 
 core: геометрия, телеметрия, интерфейсы, MOG2, MOT, IMM. platform: цель/сенсор/привод,
 Калман, упреждение, наведение, контур, миссия+карта. swifts: видео-источник, пайплайн,
 аудио (вскрики, extract через ffmpeg), аудиовизуальная связка, отчёт. analysis: погоня,
-экономика, полёт. bench: harness сравнения + TRex/Norfair-адаптеры.
+экономика, полёт. firing (C): баллистика (TOF против таблицы брифа), бюджет ошибок+P(hit),
+калибровка, fail-safe автомат огня (все ABORT), sim-спуск, движок перехвата (+smoke ветки A).
+bench: harness сравнения + TRex/Norfair-адаптеры.
 
 ---
 

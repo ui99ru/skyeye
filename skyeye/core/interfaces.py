@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
-from skyeye.core.datatypes import Detection, Frame, Track
+from skyeye.core.datatypes import Detection, Frame, Track, TriggerState
 
 
 @runtime_checkable
@@ -62,3 +62,19 @@ class Actuator(Protocol):
     def state(self) -> tuple[float, float]:
         """Actual (pan, tilt) — may lag the last command."""
         ...
+
+
+@runtime_checkable
+class Trigger(Protocol):
+    """Marker trigger — branch C only (active engagement).
+
+    Symmetric with ``Actuator`` (command + state). ``arm`` gates firing behind
+    the hardware SAFE / kill-switch; ``fire`` releases one shot (a no-op while
+    disarmed). Sim stand-in is ``SimTrigger``; on hardware ``ArduinoTrigger``.
+    """
+
+    def fire(self) -> None: ...
+
+    def arm(self, armed: bool) -> None: ...
+
+    def state(self) -> TriggerState: ...

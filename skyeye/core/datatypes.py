@@ -71,3 +71,17 @@ class Track:
     def predicted_centroid(self) -> tuple[float, float]:
         """Constant-velocity one-step prediction, for association gating."""
         return (self.cx + self.vx, self.cy + self.vy)
+
+
+@dataclass(frozen=True)
+class TriggerState:
+    """Reported state of a marker trigger (branch C — active engagement).
+
+    ``armed`` mirrors the hardware SAFE/kill-switch: when ``False`` the trigger
+    refuses to fire. ``shots`` is the cumulative count; ``last_fire_t_ms`` is the
+    timestamp of the most recent shot (``None`` before the first).
+    """
+
+    armed: bool = False
+    shots: int = 0
+    last_fire_t_ms: float | None = None
