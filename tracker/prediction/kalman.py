@@ -126,6 +126,10 @@ class TargetKalman:
     # --- views ----------------------------------------------------------------
 
     @property
+    def initialised(self) -> bool:
+        return self._initialised
+
+    @property
     def position(self) -> np.ndarray:
         return self.x[: self.dim].copy()
 
