@@ -1,9 +1,11 @@
-"""Read telemetry CSV back into records (plan section 0.3).
+"""Read telemetry CSV back into rows (plan 0.3; change-order v2).
 
 Replay is the regression mechanism: load a recorded run, push it back through
 the algorithm with new parameters, compare tracking quality — no hardware
-re-run. This module just does the load + type coercion; the re-run harness is
-built on top in later phases.
+re-run. With the extensible schema (base + branch columns) a row is a plain
+dict; values are coerced back from text:
+
+    "" -> None,  integer-looking -> int,  otherwise numeric -> float,  else str
 """
 
 from __future__ import annotations
@@ -11,36 +13,24 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from skyeye.core.telemetry.logger import _ATTR_BY_COL, TelemetryRecord
 
-# Type of each record attribute, for coercing CSV strings back. ``from __future__
-# import annotations`` stringifies the dataclass hints, so we declare kinds here.
-_BOOL_ATTRS = {"detected", "alert_raised"}
-_STR_ATTRS = {"obj_class", "range_source", "state"}
-# everything else is a float-or-None
-
-
-def _coerce(attr: str, raw: str):
-    if attr in _STR_ATTRS:
-        return raw if raw != "" else None
-    if attr in _BOOL_ATTRS:
-        return raw == "True"
-    # numeric
+def _coerce(raw: str):
     if raw == "":
         return None
-    return float(raw)
+    try:
+        if "." not in raw and "e" not in raw.lower():
+            return int(raw)
+        return float(raw)
+    except ValueError:
+        return raw
 
 
-def read_run(path: str | Path) -> list[TelemetryRecord]:
-    """Load a run CSV into a list of :class:`TelemetryRecord`."""
+def read_run(path: str | Path) -> list[dict]:
+    """Load a run CSV into a list of column-keyed dicts (typed values)."""
     path = Path(path)
-    records: list[TelemetryRecord] = []
+    rows: list[dict] = []
     with path.open("r", newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
         for row in reader:
-            kwargs = {}
-            for col, raw in row.items():
-                attr = _ATTR_BY_COL[col]
-                kwargs[attr] = _coerce(attr, raw)
-            records.append(TelemetryRecord(**kwargs))
-    return records
+            rows.append({k: _coerce(v) for k, v in row.items()})
+    return rows
