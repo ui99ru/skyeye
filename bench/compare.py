@@ -32,6 +32,18 @@ def load_skyeye_tracks(csv_path: str | Path) -> list[Track]:
     return out
 
 
+def load_simple_tracks(csv_path: str | Path) -> list[Track]:
+    """Load a 4-column ``frame_idx,track_id,cx,cy`` track CSV (our + adapter export)."""
+    import csv
+
+    out: list[Track] = []
+    with Path(csv_path).open(newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            out.append((int(r["frame_idx"]), int(r["track_id"]),
+                        float(r["cx"]), float(r["cy"])))
+    return out
+
+
 def _by_frame(points: list[Track]) -> dict[int, list[tuple[int, float, float]]]:
     d: dict[int, list[tuple[int, float, float]]] = defaultdict(list)
     for f, tid, cx, cy in points:

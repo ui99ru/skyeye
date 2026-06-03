@@ -111,7 +111,14 @@
       "Bash(timeout 120 /c/miniconda3/envs/trex/bin/pvconvert.exe -i \"D:/Prj/skyeye/data/video/2026-06-03 19-54-25.MP4\" -o \"D:/Prj/skyeye/runs/trex/swift5\" -nowindow)",
       "Bash(awk '{print $5, $9}')",
       "Bash(.venv/Scripts/python.exe -m pytest tests/test_bench_trex.py -q)",
-      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m bench.run_trex_comparison \"data/video/2026-06-03 19-54-25.MP4\" \"runs/trex/data\")"
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m bench.run_trex_comparison \"data/video/2026-06-03 19-54-25.MP4\" \"runs/trex/data\")",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_pick.py)",
+      "Bash(.venv-bench/Scripts/python.exe -m pip install --quiet norfair)",
+      "Bash(.venv-bench/Scripts/python.exe -c \"import norfair, numpy; print\\('norfair', norfair.__version__, '| numpy', numpy.__version__\\)\")",
+      "Bash(.venv-bench/Scripts/python.exe -c ' *)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m bench.export_detections \"data/video/2026-06-03 19-55-32.MP4\" runs/bench)",
+      "Bash(.venv-bench/Scripts/python.exe bench/norfair_run.py runs/bench/detections.csv runs/bench/norfair_tracks.csv)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m bench.run_norfair_comparison runs/bench/ours_tracks.csv runs/bench/norfair_tracks.csv)"
     ],
     "additionalDirectories": [
       "D:\\Prj\\skyeye\\runs"

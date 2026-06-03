@@ -1,6 +1,6 @@
 """Track-comparison harness (bench/compare)."""
 
-from bench.compare import compare, load_skyeye_tracks
+from bench.compare import compare, load_simple_tracks, load_skyeye_tracks
 from skyeye.core.telemetry import TelemetryWriter, TrackRecord
 
 
@@ -41,3 +41,10 @@ def test_loads_skyeye_csv(tmp_path):
         w.write(TrackRecord(frame_idx=2, n_tracks=0))   # no-detection row, skipped
     tracks = load_skyeye_tracks(path)
     assert tracks == [(0, 2, 100.0, 50.0), (1, 2, 104.0, 50.0)]
+
+
+def test_loads_simple_tracks_csv(tmp_path):
+    path = tmp_path / "t.csv"
+    path.write_text("frame_idx,track_id,cx,cy\n0,5,10.0,20.0\n1,5,11.0,21.0\n",
+                    encoding="utf-8")
+    assert load_simple_tracks(path) == [(0, 5, 10.0, 20.0), (1, 5, 11.0, 21.0)]
