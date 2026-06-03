@@ -8,6 +8,7 @@ dist/
 
 # Virtual env
 .venv/
+.venv-bench/
 venv/
 env/
 
@@ -33,3 +34,8 @@ weights/
 data/video/
 *.pt
 *.onnx
+
+# Benchmark tool artifacts (idtracker.ai etc.)
+*.log
+session_*/
+*.npy
