@@ -10,6 +10,8 @@ range_error_pct:          {value: 5,    status: assumed, next: H2}   # rangefind
 platform_max_speed_dps:   {value: 400,  status: assumed, next: H3}   # servo max angular speed
 platform_max_accel_dps2:  {value: 2000, status: assumed, next: H3}   # servo max angular accel
 detection_centroid_px:    {value: 4,    status: assumed, next: H4}   # centroid jitter sigma, brief sec 7
+detection_size_noise_pct: {value: 10,   status: assumed, next: H4}   # bbox size noise (multiplicative)
+detection_dropout_prob:   {value: 0.05, status: assumed, next: H4}   # per-frame missed-detection probability
 camera_fov_deg:           {value: 66,   status: assumed, next: H1}   # Pi Camera Module 3, then calibration
 
 # Camera geometry (sim sensor model). Resolution fixed; FOV mirrors above.
