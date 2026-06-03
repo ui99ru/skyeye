@@ -9,6 +9,7 @@ processing_latency_ms:    {value: 120,  status: assumed, next: H1}   # full chai
 range_error_pct:          {value: 5,    status: assumed, next: H2}   # rangefinder error, brief sec 7
 platform_max_speed_dps:   {value: 400,  status: assumed, next: H3}   # servo max angular speed
 platform_max_accel_dps2:  {value: 2000, status: assumed, next: H3}   # servo max angular accel
+platform_command_delay_ms: {value: 20,  status: assumed, next: H3}   # actuation lag, brief sec 6
 detection_centroid_px:    {value: 4,    status: assumed, next: H4}   # centroid jitter sigma, brief sec 7
 detection_size_noise_pct: {value: 10,   status: assumed, next: H4}   # bbox size noise (multiplicative)
 detection_dropout_prob:   {value: 0.05, status: assumed, next: H4}   # per-frame missed-detection probability
