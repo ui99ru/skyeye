@@ -16,7 +16,32 @@
       "Bash(echo \"exit=$?\")",
       "Bash(.venv/Scripts/python.exe -m pytest)",
       "Bash(ls \"C:/Users/RunetX/.claude/projects/d--Prj-skyeye/memory/\" 2>&1)",
-      "Read(//c/Users/RunetX/.claude/projects/d--Prj-skyeye/**)"
+      "Read(//c/Users/RunetX/.claude/projects/d--Prj-skyeye/**)",
+      "Bash(git push *)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_drone_sim.py -q)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_sensor_sim.py -q)",
+      "Bash(.venv/Scripts/python.exe runs/_scratch_s1s2.py)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_scratch_s1s2.py)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_platform_sim.py -q)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_diag.py)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_range_finder_sim.py -q)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_kalman.py -q)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_tune.py)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_estimator.py -q)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_gimbal.py -q)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_loop.py)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_closed_loop.py -q)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_state_machine.py -q)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_mission.py)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_mission.py -q)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m tracker.closed_loop)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_dbg.py)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_dbg2.py)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_weave.py)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_mission.py tests/test_closed_loop.py -q)",
+      "Bash(git check-ignore *)"
     ]
   }
 }

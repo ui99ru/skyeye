@@ -27,8 +27,9 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Datasets / models (heavy, fetched separately)
+# Datasets / models / video (heavy, fetched separately)
 datasets/
 weights/
+data/video/
 *.pt
 *.onnx
