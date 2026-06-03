@@ -3,9 +3,9 @@
 import cv2
 import numpy as np
 
-from main_swifts import run_swifts
 from skyeye.core.interfaces import Source
 from skyeye.core.telemetry import read_run
+from skyeye.swifts.pipeline import run_swifts
 from skyeye.swifts.video_source import FramesSource, VideoFileSource
 
 H, W = 240, 320
