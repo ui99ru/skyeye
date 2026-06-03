@@ -42,3 +42,32 @@ class Detection:
     def centroid(self) -> tuple[float, float]:
         x, y, w, h = self.bbox
         return (x + w / 2.0, y + h / 2.0)
+
+
+@dataclass
+class Track:
+    """A tracked object across frames (image-plane), with a stable id.
+
+    Maintained by the multi-object tracker (``skyeye.core.tracker``). ``vx, vy``
+    are a per-frame constant-velocity estimate used for gating/prediction;
+    ``time_since_update`` counts frames since the last matched detection.
+    """
+
+    id: int
+    cx: float
+    cy: float
+    bbox: tuple[float, float, float, float]
+    vx: float = 0.0
+    vy: float = 0.0
+    hits: int = 1
+    age: int = 1
+    time_since_update: int = 0
+    confirmed: bool = False
+
+    @property
+    def centroid(self) -> tuple[float, float]:
+        return (self.cx, self.cy)
+
+    def predicted_centroid(self) -> tuple[float, float]:
+        """Constant-velocity one-step prediction, for association gating."""
+        return (self.cx + self.vx, self.cy + self.vy)

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
-from skyeye.core.datatypes import Detection, Frame
+from skyeye.core.datatypes import Detection, Frame, Track
 
 
 @runtime_checkable
@@ -37,6 +37,13 @@ class Detector(Protocol):
     """Turns a frame into zero or more detections."""
 
     def detect(self, frame: Frame) -> list[Detection]: ...
+
+
+@runtime_checkable
+class Tracker(Protocol):
+    """Associates detections across frames into tracks with stable ids."""
+
+    def update(self, detections: list[Detection]) -> list[Track]: ...
 
 
 @runtime_checkable
