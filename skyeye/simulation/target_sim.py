@@ -47,6 +47,12 @@ PROFILES: dict[str, TargetProfile] = {
     p.name: p for p in (SLOW_TRAINER, CRUISE_WING, HIGH_PERF)
 }
 
+# Branch B: a swift-like profile (change-order v2) — small, fast, very tight
+# erratic turns. Kept out of the drone PROFILES dict (branch-A operability
+# semantics unchanged); used as ground truth to validate the maneuvering filter.
+SWIFT = TargetProfile("swift", speed_mps=12.0, min_turn_radius_m=2.0,
+                      altitude_m=30.0, wingspan_m=0.42)
+
 
 # --- Trajectory primitives ----------------------------------------------------
 
@@ -247,5 +253,44 @@ def weave_pass(
     for i in range(weaves):
         turn = weave_deg if i % 2 == 0 else -weave_deg
         segments.append(Arc(turn_deg=turn, radius_m=radius_m))
+        segments.append(Straight(length_m=v * leg_s))
+    return TargetSim(profile, start, heading, segments, dt=dt)
+
+
+def ragged_pass(
+    profile: TargetProfile,
+    *,
+    closest_m: float = 30.0,
+    bearing_deg: float = 0.0,
+    altitude_m: float | None = None,
+    n_segments: int = 12,
+    leg_s: float = 0.3,
+    turn_deg: float = 55.0,
+    radius_m: float | None = None,
+    dt: float = 1.0 / 60.0,
+    seed: int = 0,
+) -> TargetSim:
+    """An erratic swift-like pass: short legs with random-sign min-radius turns.
+
+    Ground truth for validating the maneuvering (IMM) filter — a target that
+    never holds a constant heading or turn for long (change-order v2 section 3).
+    Deterministic given ``seed``.
+    """
+    alt = altitude_m if altitude_m is not None else profile.altitude_m
+    bearing = np.radians(bearing_deg)
+    v = profile.speed_mps
+    rng = np.random.default_rng(seed)
+    closest_point = np.array([
+        closest_m * np.sin(bearing),
+        closest_m * np.cos(bearing),
+        alt,
+    ])
+    heading = bearing + np.pi / 2.0
+    start = closest_point - _heading_unit(heading) * v * (leg_s * (n_segments / 2 + 1))
+
+    segments: list[Segment] = [Straight(length_m=v * leg_s)]
+    for _ in range(n_segments):
+        sign = 1.0 if rng.random() < 0.5 else -1.0
+        segments.append(Arc(turn_deg=sign * turn_deg, radius_m=radius_m))
         segments.append(Straight(length_m=v * leg_s))
     return TargetSim(profile, start, heading, segments, dt=dt)

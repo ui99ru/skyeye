@@ -10,9 +10,11 @@ import pytest
 from skyeye.simulation.target_sim import (
     CRUISE_WING,
     PROFILES,
+    SWIFT,
     Arc,
     Straight,
     TargetSim,
+    ragged_pass,
     straight_pass,
     weave_pass,
 )
@@ -100,3 +102,16 @@ def test_no_jitter_is_deterministic_straight_line():
     sim = TargetSim(CRUISE_WING, np.zeros(3), 0.0, [Straight(length_m=50.0)])
     headings = sim.as_arrays()["heading_rad"]
     assert np.allclose(headings, 0.0, atol=1e-12)
+
+
+def test_swift_ragged_pass_constant_speed_and_seeded():
+    # swift-like erratic pass: constant speed, level, reproducible by seed
+    a = ragged_pass(SWIFT, closest_m=30.0, seed=1).as_arrays()
+    b = ragged_pass(SWIFT, closest_m=30.0, seed=1).as_arrays()
+    c = ragged_pass(SWIFT, closest_m=30.0, seed=2).as_arrays()
+    assert np.allclose(np.linalg.norm(a["velocity"], axis=1), SWIFT.speed_mps, atol=1e-9)
+    assert np.allclose(a["position"][:, 2], SWIFT.altitude_m, atol=1e-9)
+    assert np.array_equal(a["heading_rad"], b["heading_rad"])       # seeded
+    assert not np.array_equal(a["heading_rad"], c["heading_rad"])
+    # heading actually wanders (erratic), unlike a straight pass
+    assert a["heading_rad"].std() > 0.1

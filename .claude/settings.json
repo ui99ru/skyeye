@@ -53,7 +53,8 @@
       "Bash(.venv/Scripts/python.exe -c \"import cv2, scipy; print\\('opencv', cv2.__version__, '| scipy', scipy.__version__\\)\")",
       "Bash(.venv/Scripts/python.exe -m pytest tests/test_detector.py -q)",
       "Bash(.venv/Scripts/python.exe -m pytest tests/test_tracker.py -q)",
-      "Bash(.venv/Scripts/python.exe -m pytest tests/test_imm.py -q)"
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_imm.py -q)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_swifts_video.py tests/test_drone_sim.py -q)"
     ]
   }
 }
