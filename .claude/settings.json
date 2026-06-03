@@ -123,7 +123,8 @@
       "Bash(.venv/Scripts/python.exe -c \"import matplotlib; print\\('matplotlib', matplotlib.__version__\\)\")",
       "Bash(.venv/Scripts/python.exe -c \"import numpy; print\\('numpy', numpy.__version__\\)\")",
       "Bash(.venv/Scripts/python.exe -m pytest tests/test_report.py -q)",
-      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m skyeye.swifts.report \"data/video/2026-06-03 19-55-32.MP4\" \"runs/report_55-32.png\")"
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m skyeye.swifts.report \"data/video/2026-06-03 19-55-32.MP4\" \"runs/report_55-32.png\")",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_pursuit.py tests/test_economics.py -q)"
     ],
     "additionalDirectories": [
       "D:\\Prj\\skyeye\\runs"
