@@ -80,5 +80,8 @@ def test_extract_audio_from_video(tmp_path):
     y, sr = load_wav(wav)
     assert sr == SR
     assert len(y) > SR * 0.5            # ~1 s of audio recovered
-    act = detect_calls(y, SR)
-    assert act.call_event.max() == 1    # the 6 kHz tone reads as call-band energy
+    # the 6 kHz tone survives extraction: it dominates the spectrum
+    from skyeye.swifts.spectro import spectrogram
+    f, _, sxx = spectrogram(y, SR)
+    peak_hz = f[sxx.mean(axis=1).argmax()]
+    assert 5500 < peak_hz < 6500

@@ -37,27 +37,28 @@ def detect_calls(
     *,
     lo_hz: float = 4000.0,
     hi_hz: float = 9000.0,
-    threshold_ratio: float = 0.25,
-    band_fraction_min: float = 0.3,
-    min_floor: float = 1e-12,
+    prominence: float = 6.0,
+    nperseg: int = 2048,
+    noverlap: int = 1024,
 ) -> CallActivity:
-    """Band-energy call detection.
+    """Transient call detection by band-energy prominence.
 
-    A frame is "in a call" when its 4-9 kHz energy both (a) exceeds
-    ``threshold_ratio`` of the clip's peak band energy, and (b) makes up at least
-    ``band_fraction_min`` of that frame's total spectral energy. The second test
-    rejects out-of-band signals (e.g. wind, low-frequency hum) that are loud but
-    not in the call band. Onsets are rising edges.
+    Swift screams are short, loud excursions in the ~4-9 kHz band over an
+    otherwise broadband-but-steady background (wind, ambient). A frame is "in a
+    call" when its band energy rises ``prominence`` robust-deviations
+    (median + k * MAD) above the clip's own band-energy baseline. This works on
+    real recordings, where a fraction-of-total-energy test fails (the band is
+    rarely a big share of total energy even mid-scream) and a continuous tone
+    correctly reads as *no call* (no transient). Onsets are rising edges.
     """
-    f, t, sxx = spectrogram(x, sr)
+    f, t, sxx = spectrogram(x, sr, nperseg=nperseg, noverlap=noverlap)
     band = (f >= lo_hz) & (f <= hi_hz)
     e_band = sxx[band, :].sum(axis=0)
-    e_total = sxx.sum(axis=0) + 1e-20
-    fraction = e_band / e_total
 
-    peak = float(e_band.max()) if e_band.size else 0.0
-    threshold = max(threshold_ratio * peak, min_floor)
-    call_event = ((e_band > threshold) & (fraction > band_fraction_min)).astype(int)
+    median = float(np.median(e_band)) if e_band.size else 0.0
+    mad = float(np.median(np.abs(e_band - median))) + 1e-12
+    score = (e_band - median) / mad  # robust z-score of the band energy
+    call_event = (score > prominence).astype(int)
     rising = np.where(np.diff(call_event, prepend=0) == 1)[0]
     return CallActivity(t_ms=t * 1000.0, energy=e_band, call_event=call_event,
                         onsets_ms=t[rising] * 1000.0)

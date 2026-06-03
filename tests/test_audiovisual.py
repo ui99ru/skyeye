@@ -74,5 +74,6 @@ def test_analyze_clip_end_to_end(tmp_path):
     fused, corr = analyze_clip(clip, work_dir=tmp_path)
     assert len(fused.t_ms) > 0
     assert fused.n_tracks.max() >= 1          # the blob is tracked
-    assert fused.call_event.max() == 1        # the tone reads as call-band activity
+    # continuous tone -> no transient "call", but band energy is present
+    assert fused.band_energy.max() > 0.0
     assert isinstance(corr, float)

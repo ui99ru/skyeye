@@ -58,7 +58,16 @@
       "Bash(.venv/Scripts/python.exe -m pip install --quiet soundfile imageio-ffmpeg)",
       "Bash(.venv/Scripts/python.exe -c \"import soundfile, imageio_ffmpeg; print\\('soundfile', soundfile.__version__\\); print\\('ffmpeg', imageio_ffmpeg.get_ffmpeg_exe\\(\\)\\)\")",
       "Bash(.venv/Scripts/python.exe -m pytest tests/test_audio.py -q)",
-      "Bash(.venv/Scripts/python.exe -m pytest tests/test_audiovisual.py -q)"
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_audiovisual.py -q)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_probe.py)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_runclip.py)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_viz.py)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_viz2.py)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_audio.py tests/test_visualize.py -q)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_r.py)"
+    ],
+    "additionalDirectories": [
+      "D:\\Prj\\skyeye\\runs"
     ]
   }
 }
