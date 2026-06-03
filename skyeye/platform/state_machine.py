@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from tracker.datatypes import Detection
+from skyeye.core.datatypes import Detection
 
 
 class TrackState(StrEnum):

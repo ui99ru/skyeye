@@ -7,7 +7,7 @@ flight, and turn radius never tighter than the profile minimum.
 import numpy as np
 import pytest
 
-from tracker.simulation.drone_sim import (
+from skyeye.simulation.target_sim import (
     CRUISE_WING,
     PROFILES,
     Arc,

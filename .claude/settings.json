@@ -41,7 +41,13 @@
       "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_dbg2.py)",
       "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_weave.py)",
       "Bash(.venv/Scripts/python.exe -m pytest tests/test_mission.py tests/test_closed_loop.py -q)",
-      "Bash(git check-ignore *)"
+      "Bash(git check-ignore *)",
+      "Bash(set -e)",
+      "Bash(git mv *)",
+      "Bash(git rm *)",
+      "Bash(xargs -0 sed -i -e 's/tracker\\\\.prediction\\\\.kalman/skyeye.core.kalman/g' -e 's/tracker\\\\.prediction\\\\.estimator/skyeye.platform.estimator/g' -e 's/tracker\\\\.control\\\\.gimbal/skyeye.platform.gimbal/g' -e 's/tracker\\\\.control\\\\.state_machine/skyeye.platform.state_machine/g' -e 's/tracker\\\\.closed_loop/skyeye.platform.control/g' -e 's/tracker\\\\.simulation\\\\.drone_sim/skyeye.simulation.target_sim/g' -e 's/tracker\\\\.simulation/skyeye.simulation/g' -e 's/tracker\\\\.telemetry/skyeye.core.telemetry/g' -e 's/tracker\\\\.interfaces/skyeye.core.interfaces/g' -e 's/tracker\\\\.datatypes/skyeye.core.datatypes/g' -e 's/tracker\\\\.geometry/skyeye.core.geometry/g' -e 's/tracker\\\\.stubs/skyeye.core.stubs/g' -e 's/tracker\\\\.params/skyeye.params/g')",
+      "Bash(.venv/Scripts/python.exe main_platform.py)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m skyeye.platform.control)"
     ]
   }
 }

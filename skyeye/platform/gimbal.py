@@ -13,7 +13,7 @@ Two ways to turn a target observation into a pan-tilt command, for comparison
   converted to an angular error via the camera intrinsics; an optional angular
   feedforward (from the Kalman-predicted bearing rate) leads a moving target.
 
-Sign conventions follow ``tracker.geometry``: image x is right / y is down, pan
+Sign conventions follow ``skyeye.core.geometry``: image x is right / y is down, pan
 is a clockwise-from-north azimuth, tilt is elevation (up positive). A target to
 the right of centre (px > cx) raises pan; a target above centre (py < cy) raises
 tilt.
@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from math import atan2
 
-from tracker.geometry import CameraModel, world_to_angles
+from skyeye.core.geometry import CameraModel, world_to_angles
 
 
 class PID:

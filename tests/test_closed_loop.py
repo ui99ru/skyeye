@@ -6,8 +6,8 @@ Wing at 30 m. Verified for both guidance laws and across all flight profiles.
 
 import pytest
 
-from tracker.closed_loop import run_closed_loop
-from tracker.simulation.drone_sim import PROFILES
+from skyeye.platform.control import run_closed_loop
+from skyeye.simulation.target_sim import PROFILES
 
 
 def test_invalid_law_raises():

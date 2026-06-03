@@ -8,9 +8,9 @@ actuation delay holds the setpoint off for N frames.
 import numpy as np
 import pytest
 
-from tracker.interfaces import Actuator
-from tracker.params import load_params
-from tracker.simulation.platform_sim import SimActuator
+from skyeye.core.interfaces import Actuator
+from skyeye.params import load_params
+from skyeye.simulation.platform_sim import SimActuator
 
 DT = 1.0 / 240.0
 VMAX_DPS = 400.0

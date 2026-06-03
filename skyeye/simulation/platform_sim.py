@@ -32,7 +32,7 @@ from math import copysign, floor, sqrt
 
 import numpy as np
 
-from tracker.params import Params
+from skyeye.params import Params
 
 
 class SimActuator:

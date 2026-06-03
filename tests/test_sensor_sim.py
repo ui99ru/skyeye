@@ -7,9 +7,9 @@ noise/latency/dropout models behave. Determinism via seed.
 import numpy as np
 import pytest
 
-from tracker.geometry import CameraModel
-from tracker.interfaces import Detector, Sensor
-from tracker.simulation.sensor_sim import SimSensor
+from skyeye.core.geometry import CameraModel
+from skyeye.core.interfaces import Detector, Sensor
+from skyeye.simulation.sensor_sim import SimSensor
 
 # 90 deg / 1920 px -> fx = 960, so px/m at distance D = 960 / D (brief 3.1).
 CAM90 = CameraModel.from_fov(1920, 1080, hfov_deg=90.0)

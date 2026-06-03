@@ -32,14 +32,14 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from tracker.control.gimbal import IBVSGuidance, PBVSGuidance
-from tracker.control.state_machine import StateMachine
-from tracker.geometry import CameraModel, world_to_angles, world_to_pixel
-from tracker.prediction.estimator import TargetEstimator
-from tracker.simulation.drone_sim import TargetProfile, straight_pass, weave_pass
-from tracker.simulation.platform_sim import SimActuator
-from tracker.simulation.range_finder_sim import SimRangeFinder
-from tracker.simulation.sensor_sim import SimSensor
+from skyeye.core.geometry import CameraModel, world_to_angles, world_to_pixel
+from skyeye.platform.estimator import TargetEstimator
+from skyeye.platform.gimbal import IBVSGuidance, PBVSGuidance
+from skyeye.platform.state_machine import StateMachine
+from skyeye.simulation.platform_sim import SimActuator
+from skyeye.simulation.range_finder_sim import SimRangeFinder
+from skyeye.simulation.sensor_sim import SimSensor
+from skyeye.simulation.target_sim import TargetProfile, straight_pass, weave_pass
 
 
 @dataclass
@@ -414,7 +414,7 @@ def _print_operability_map(law: str = "pbvs") -> None:
     envelope) and a tight central-25% hold (classification-grade), which reveals
     the close-range / high-bearing-rate edge.
     """
-    from tracker.simulation.drone_sim import PROFILES
+    from skyeye.simulation.target_sim import PROFILES
 
     # span the edge: the brief's 30-50 m envelope is comfortable; the breakdown
     # is at close range where target bearing rate approaches the servo limit.

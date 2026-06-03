@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from tracker.datatypes import Detection, Frame
-from tracker.geometry import CameraModel
+from skyeye.core.datatypes import Detection, Frame
+from skyeye.core.geometry import CameraModel
 
 
 class StubSensor:
@@ -82,7 +82,7 @@ def fake_target_world(detection: Detection, rng: float, pan: float, tilt: float,
 
     Used by the stub 'algorithm' so the pipeline actually exercises geometry.
     """
-    from tracker.geometry import pixel_range_to_world
+    from skyeye.core.geometry import pixel_range_to_world
 
     px, py = detection.centroid
     return pixel_range_to_world(px, py, rng, pan, tilt, cam)

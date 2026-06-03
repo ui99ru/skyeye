@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from tracker.interfaces import RangeFinder
-from tracker.simulation.range_finder_sim import SimRangeFinder
+from skyeye.core.interfaces import RangeFinder
+from skyeye.simulation.range_finder_sim import SimRangeFinder
 
 
 def test_implements_protocol():

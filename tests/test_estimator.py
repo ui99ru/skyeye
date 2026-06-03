@@ -8,11 +8,11 @@ truth (t + latency) far better than aiming at the current estimate would.
 import numpy as np
 import pytest
 
-from tracker.geometry import CameraModel, world_to_angles
-from tracker.prediction.estimator import TargetEstimator
-from tracker.simulation.drone_sim import PROFILES, straight_pass
-from tracker.simulation.range_finder_sim import SimRangeFinder
-from tracker.simulation.sensor_sim import SimSensor
+from skyeye.core.geometry import CameraModel, world_to_angles
+from skyeye.platform.estimator import TargetEstimator
+from skyeye.simulation.range_finder_sim import SimRangeFinder
+from skyeye.simulation.sensor_sim import SimSensor
+from skyeye.simulation.target_sim import PROFILES, straight_pass
 
 FPS = 60.0
 DT = 1.0 / FPS

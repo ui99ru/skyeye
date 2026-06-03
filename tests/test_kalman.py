@@ -8,7 +8,7 @@ CA model tracks a manoeuvring target with less lag than CV.
 import numpy as np
 import pytest
 
-from tracker.prediction.kalman import TargetKalman
+from skyeye.core.kalman import TargetKalman
 
 DT = 1.0 / 60.0
 

@@ -11,7 +11,7 @@ sensor model (S2, ``sensor_sim.py``) reads these and produces noisy, delayed,
 FOV-clipped detections. Trajectories are fully deterministic given their
 parameters; the only randomness (optional heading jitter) is seeded.
 
-Frames match ``tracker.geometry``: world ENU, heading is a compass azimuth
+Frames match ``skyeye.core.geometry``: world ENU, heading is a compass azimuth
 (clockwise from north), so the horizontal unit velocity is ``[sin h, cos h, 0]``.
 """
 

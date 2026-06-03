@@ -1,8 +1,8 @@
 """Tracking state machine transitions (iteration S5a)."""
 
 
-from tracker.control.state_machine import StateMachine, TrackState
-from tracker.datatypes import Detection
+from skyeye.core.datatypes import Detection
+from skyeye.platform.state_machine import StateMachine, TrackState
 
 DT = 1.0 / 60.0
 

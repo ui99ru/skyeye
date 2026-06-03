@@ -11,7 +11,7 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from tracker.telemetry.logger import _ATTR_BY_COL, TelemetryRecord
+from skyeye.core.telemetry.logger import _ATTR_BY_COL, TelemetryRecord
 
 # Type of each record attribute, for coercing CSV strings back. ``from __future__
 # import annotations`` stringifies the dataclass hints, so we declare kinds here.

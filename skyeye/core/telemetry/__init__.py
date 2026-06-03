@@ -5,7 +5,7 @@ field) writes this format, and every algorithm change is regression-checked by
 replaying old runs before it touches hardware.
 """
 
-from tracker.telemetry.logger import CSV_COLUMNS, TelemetryLogger, TelemetryRecord
-from tracker.telemetry.replay import read_run
+from skyeye.core.telemetry.logger import CSV_COLUMNS, TelemetryLogger, TelemetryRecord
+from skyeye.core.telemetry.replay import read_run
 
 __all__ = ["CSV_COLUMNS", "TelemetryLogger", "TelemetryRecord", "read_run"]

@@ -5,6 +5,6 @@
 * ``sensor_sim.py``   — 3D->bbox projection, centroid/size noise, latency, FOV cull
 * ``visualizer.py``   — 2D/3D display
 
-The sim implementations satisfy the same Protocols in ``tracker.interfaces`` as
+The sim implementations satisfy the same Protocols in ``skyeye.core.interfaces`` as
 the hardware ones, so control code is unchanged across them.
 """

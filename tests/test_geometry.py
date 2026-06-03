@@ -7,7 +7,7 @@ world -> angles -> world and world -> pixel -> world must return the input.
 import numpy as np
 import pytest
 
-from tracker.geometry import (
+from skyeye.core.geometry import (
     CameraModel,
     angles_to_world,
     camera_basis,

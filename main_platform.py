@@ -12,23 +12,23 @@ stack replaces this in Phases 1-3 without touching the interface seam.
 Run directly to produce ``runs/stub.csv`` and verify it round-trips through
 replay:
 
-    python -m tracker.main
+    python main_platform.py
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from tracker.geometry import CameraModel, world_to_angles
-from tracker.params import load_params
-from tracker.stubs import (
+from skyeye.core.geometry import CameraModel, world_to_angles
+from skyeye.core.stubs import (
     StubActuator,
     StubDetector,
     StubRangeFinder,
     StubSensor,
     fake_target_world,
 )
-from tracker.telemetry import TelemetryLogger, TelemetryRecord, read_run
+from skyeye.core.telemetry import TelemetryLogger, TelemetryRecord, read_run
+from skyeye.params import load_params
 
 
 def run_stub_pipeline(steps: int, out_path: str | Path) -> Path:

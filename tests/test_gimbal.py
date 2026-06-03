@@ -7,8 +7,8 @@ centre and holds a centred target steady; feedforward shifts the IBVS command.
 import numpy as np
 import pytest
 
-from tracker.control.gimbal import IBVSGuidance, PBVSGuidance
-from tracker.geometry import CameraModel, world_to_angles, world_to_pixel
+from skyeye.core.geometry import CameraModel, world_to_angles, world_to_pixel
+from skyeye.platform.gimbal import IBVSGuidance, PBVSGuidance
 
 DT = 1.0 / 60.0
 CAM = CameraModel.from_fov(1920, 1080, hfov_deg=66.0)

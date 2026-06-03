@@ -5,7 +5,7 @@ detection + a range, plus the platform pointing) and the world-frame Kalman
 filter. Each frame it:
 
 1. lifts the detection centroid + range into a 3D world point (the inverse
-   pinhole projection from ``tracker.geometry``), then steps the filter; or
+   pinhole projection from ``skyeye.core.geometry``), then steps the filter; or
 2. coasts (predict only) when detection or range is missing.
 
 The payoff is ``lead_point()``: the target position extrapolated by the chain
@@ -20,9 +20,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from tracker.datatypes import Detection
-from tracker.geometry import CameraModel, pixel_range_to_world
-from tracker.prediction.kalman import TargetKalman
+from skyeye.core.datatypes import Detection
+from skyeye.core.geometry import CameraModel, pixel_range_to_world
+from skyeye.core.kalman import TargetKalman
 
 
 class TargetEstimator:

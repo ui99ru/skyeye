@@ -4,7 +4,7 @@ A record written to CSV and read back must come out unchanged, and the header
 must match the frozen column schema.
 """
 
-from tracker.telemetry import CSV_COLUMNS, TelemetryLogger, TelemetryRecord, read_run
+from skyeye.core.telemetry import CSV_COLUMNS, TelemetryLogger, TelemetryRecord, read_run
 
 
 def test_header_matches_schema(tmp_path):

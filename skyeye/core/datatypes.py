@@ -1,6 +1,6 @@
 """Plain data carried across the pipeline boundaries.
 
-These types are the payloads the interface Protocols (``tracker.interfaces``)
+These types are the payloads the interface Protocols (``skyeye.core.interfaces``)
 produce and consume. Kept dependency-light (no OpenCV) so the contract holds
 in pure simulation as well as on hardware.
 """

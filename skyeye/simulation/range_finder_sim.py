@@ -20,7 +20,7 @@ from collections.abc import Callable
 
 import numpy as np
 
-from tracker.geometry import camera_basis
+from skyeye.core.geometry import camera_basis
 
 
 class SimRangeFinder:

@@ -2,8 +2,8 @@
 
 import pytest
 
-from tracker.closed_loop import operability_sweep, run_mission
-from tracker.simulation.drone_sim import PROFILES
+from skyeye.platform.control import operability_sweep, run_mission
+from skyeye.simulation.target_sim import PROFILES
 
 
 def test_invalid_law_raises():

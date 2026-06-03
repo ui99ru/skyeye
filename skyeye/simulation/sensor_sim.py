@@ -30,8 +30,8 @@ from collections.abc import Callable
 
 import numpy as np
 
-from tracker.datatypes import Detection, Frame
-from tracker.geometry import CameraModel, camera_basis
+from skyeye.core.datatypes import Detection, Frame
+from skyeye.core.geometry import CameraModel, camera_basis
 
 
 class SimSensor:
