@@ -9,9 +9,19 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Phase 2+ perception stack — installed when leaving the pure-sim phase.
+# Core perception (MOG2 detector + Hungarian MOT) and branch-B video I/O.
 perception = [
     "opencv-python>=4.9",
+    "scipy>=1.11",
+]
+# Branch B — swift audio analysis.
+swifts = [
+    "soundfile>=0.12",
+    "librosa>=0.10",
+    "imageio-ffmpeg>=0.4",
+]
+# Optional YOLO detector (alternative Detector for branch A / Anti-UAV).
+yolo = [
     "ultralytics>=8.1",
 ]
 dev = [
