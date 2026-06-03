@@ -118,7 +118,12 @@
       "Bash(.venv-bench/Scripts/python.exe -c ' *)",
       "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m bench.export_detections \"data/video/2026-06-03 19-55-32.MP4\" runs/bench)",
       "Bash(.venv-bench/Scripts/python.exe bench/norfair_run.py runs/bench/detections.csv runs/bench/norfair_tracks.csv)",
-      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m bench.run_norfair_comparison runs/bench/ours_tracks.csv runs/bench/norfair_tracks.csv)"
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m bench.run_norfair_comparison runs/bench/ours_tracks.csv runs/bench/norfair_tracks.csv)",
+      "Bash(.venv/Scripts/python.exe -m pip install --quiet matplotlib)",
+      "Bash(.venv/Scripts/python.exe -c \"import matplotlib; print\\('matplotlib', matplotlib.__version__\\)\")",
+      "Bash(.venv/Scripts/python.exe -c \"import numpy; print\\('numpy', numpy.__version__\\)\")",
+      "Bash(.venv/Scripts/python.exe -m pytest tests/test_report.py -q)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m skyeye.swifts.report \"data/video/2026-06-03 19-55-32.MP4\" \"runs/report_55-32.png\")"
     ],
     "additionalDirectories": [
       "D:\\Prj\\skyeye\\runs"

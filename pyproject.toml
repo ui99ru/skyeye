@@ -14,11 +14,12 @@ perception = [
     "opencv-python>=4.9",
     "scipy>=1.11",
 ]
-# Branch B — swift audio analysis.
+# Branch B — swift audio analysis + report figure.
 swifts = [
     "soundfile>=0.12",
     "librosa>=0.10",
     "imageio-ffmpeg>=0.4",
+    "matplotlib>=3.7",
 ]
 # Optional YOLO detector (alternative Detector for branch A / Anti-UAV).
 yolo = [
