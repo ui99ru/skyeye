@@ -31,6 +31,7 @@ class MOG2Detector:
         min_area: float = 4.0,
         learning_rate: float = -1.0,
         open_ksize: int = 3,
+        max_detections: int | None = None,
     ):
         self._bg = cv2.createBackgroundSubtractorMOG2(
             history=history, varThreshold=var_threshold, detectShadows=detect_shadows
@@ -38,6 +39,10 @@ class MOG2Detector:
         self.min_area = float(min_area)
         self.learning_rate = float(learning_rate)
         self._kernel = np.ones((open_ksize, open_ksize), np.uint8)
+        # frames yielding more than this many detections are treated as a global
+        # disturbance (exposure/focus shift, camera shake) and dropped — keeps a
+        # noise burst from spawning thousands of spurious tracks. None = no cap.
+        self.max_detections = max_detections
 
     def detect(self, frame: Frame) -> list[Detection]:
         img = frame.image
@@ -62,4 +67,6 @@ class MOG2Detector:
                 Detection(bbox=(float(x), float(y), float(w), float(h)),
                           confidence=confidence, class_name=None)
             )
+        if self.max_detections is not None and len(detections) > self.max_detections:
+            return []  # disturbed frame — drop it rather than flood the tracker
         return detections

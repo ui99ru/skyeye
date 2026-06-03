@@ -72,3 +72,10 @@ def test_min_area_filters_specks():
     _warm(det)
     dets = det.detect(_frame(_with_squares([(110, 90)], s=20)))
     assert dets == []
+
+
+def test_max_detections_drops_disturbed_frame():
+    det = MOG2Detector(min_area=20, max_detections=3)
+    _warm(det)
+    centres = [(40 * i + 30, 60) for i in range(6)]   # 6 objects > cap of 3
+    assert det.detect(_frame(_with_squares(centres))) == []

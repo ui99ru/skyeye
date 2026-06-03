@@ -64,7 +64,10 @@
       "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_viz.py)",
       "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_viz2.py)",
       "Bash(.venv/Scripts/python.exe -m pytest tests/test_audio.py tests/test_visualize.py -q)",
-      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_r.py)"
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_r.py)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe -m skyeye.swifts.visualize \"data/video/2026-06-03 19-54-25.MP4\" runs)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_long.py)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_t.py)"
     ],
     "additionalDirectories": [
       "D:\\Prj\\skyeye\\runs"
