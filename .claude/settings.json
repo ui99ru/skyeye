@@ -71,7 +71,8 @@
       "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_av.py)",
       "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_o.py)",
       "Bash(.venv/Scripts/python.exe -m pytest tests/test_flight.py -q)",
-      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_sci.py)"
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_sci.py)",
+      "Bash(PYTHONPATH=. .venv/Scripts/python.exe runs/_chk.py)"
     ],
     "additionalDirectories": [
       "D:\\Prj\\skyeye\\runs"
