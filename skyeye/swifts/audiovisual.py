@@ -74,11 +74,13 @@ def activity_flight_correlation(fused: FusedSeries, *, metric: str = "mean_speed
     return float(np.corrcoef(a, b)[0, 1])
 
 
-def analyze_clip(video_path: str | Path, *, work_dir: str | Path | None = None):
+def analyze_clip(video_path: str | Path, *, work_dir: str | Path | None = None,
+                 detector=None, tracker=None):
     """End-to-end: clip -> tracks + calls -> fused series + correlation.
 
     Returns ``(FusedSeries, correlation)``. Writes intermediate tracks CSV and
-    extracted WAV next to the clip (or in ``work_dir``).
+    extracted WAV next to the clip (or in ``work_dir``). Pass tuned ``detector``
+    / ``tracker`` for real footage (e.g. ``MOG2Detector(max_detections=...)``).
     """
     from skyeye.core.telemetry import read_run
     from skyeye.swifts.audio import extract_audio, load_wav
@@ -93,7 +95,7 @@ def analyze_clip(video_path: str | Path, *, work_dir: str | Path | None = None):
 
     with VideoFileSource(video_path) as src:
         fps = src.fps
-        run_swifts(src, tracks_csv)
+        run_swifts(src, tracks_csv, detector=detector, tracker=tracker)
     extract_audio(video_path, wav)
     samples, sr = load_wav(wav)
     activity = detect_calls(samples, sr)
