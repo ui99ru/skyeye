@@ -34,7 +34,9 @@ class MultiObjectTracker:
     """Gated nearest-neighbour MOT with a per-track coordinated-turn IMM.
 
     * ``max_distance`` — association gate in pixels.
-    * ``max_age`` — frames a track survives unmatched (coasting) before deletion.
+    * ``max_age`` — frames a track survives unmatched (coasting) before deletion
+      (default 30 ≈ 1 s @30 fps; raised from 10 after benchmarking against
+      Norfair, which fragments less by coasting longer — see bench/tune_max_age).
     * ``min_hits`` — matched frames before a track is *confirmed* (reported).
     * ``dt`` — seconds per frame (drives the IMM); ``meas_std`` / ``process_std``
       / ``ct_process_std`` / ``turn_rate_dps`` tune the filter.
@@ -45,7 +47,7 @@ class MultiObjectTracker:
         *,
         dt: float = 1.0 / 30.0,
         max_distance: float = 50.0,
-        max_age: int = 10,
+        max_age: int = 30,
         min_hits: int = 3,
         meas_std: float = 3.0,
         process_std: float = 20.0,
