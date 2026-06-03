@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(py --version)",
+      "Bash(py -0p)",
+      "Bash(py -3.11 --version)",
+      "Bash(py -3.11 -c \"import sys; print\\(sys.executable\\)\")",
+      "Bash(\"/c/Program Files/Python311/python.exe\" -m venv .venv)",
+      "Bash(.venv/Scripts/python.exe --version)",
+      "Bash(.venv/Scripts/python.exe -m pip install --quiet --upgrade pip)",
+      "Bash(.venv/Scripts/python.exe -m pip install --quiet numpy pyyaml pytest ruff)",
+      "Bash(.venv/Scripts/python.exe -c \"import numpy, yaml, pytest; print\\('numpy', numpy.__version__\\)\")",
+      "Bash(.venv/Scripts/python.exe -m pytest -q)",
+      "Bash(.venv/Scripts/python.exe -m tracker.main)",
+      "Bash(.venv/Scripts/ruff.exe check *)",
+      "Bash(echo \"exit=$?\")",
+      "Bash(.venv/Scripts/python.exe -m pytest)",
+      "Bash(ls \"C:/Users/RunetX/.claude/projects/d--Prj-skyeye/memory/\" 2>&1)",
+      "Read(//c/Users/RunetX/.claude/projects/d--Prj-skyeye/**)"
+    ]
+  }
+}

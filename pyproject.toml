@@ -1,0 +1,38 @@
+[project]
+name = "skyeye"
+version = "0.1.0"
+description = "Passive optical pan-tilt tracking platform for aerial objects (detect, track, classify, range, alert)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Phase 2+ perception stack — installed when leaving the pure-sim phase.
+perception = [
+    "opencv-python>=4.9",
+    "ultralytics>=8.1",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["tracker*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
