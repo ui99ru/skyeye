@@ -48,6 +48,16 @@ def test_rangefinder_beats_size_based(tmp_path):
     assert summary.mean_p_hit_with_rangefinder >= summary.mean_p_hit
 
 
+def test_stabilize_and_center_outputs(tmp_path):
+    meta = _clip(tmp_path)
+    out = tmp_path / "assess"
+    summary = assess_video(meta.path, out, wingspan_m=meta.wingspan_m, hfov_deg=meta.hfov_deg,
+                           cam_tilt_deg=meta.cam_tilt_deg, stabilize=True, center=True)
+    assert summary.stabilized and summary.centered_view
+    assert summary.detected_frames > 5            # still tracks after stabilization
+    assert (out / "centered.mp4").exists() and (out / "centered.mp4").stat().st_size > 0
+
+
 def test_summary_json_roundtrip(tmp_path):
     meta = _clip(tmp_path)
     out = tmp_path / "assess"

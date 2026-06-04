@@ -36,7 +36,9 @@ from skyeye.firing.telemetry import FIRING_EXTRA_COLUMNS, RunMeta
 from skyeye.params import load_params
 from skyeye.platform.estimator import TargetEstimator
 from skyeye.platform.telemetry import PLATFORM_EXTRA_COLUMNS
+from skyeye.swifts.stabilize import StabilizedSource
 from skyeye.swifts.video_source import VideoFileSource
+from skyeye.swifts.virtual_gimbal import VirtualGimbal
 
 
 @dataclass
@@ -52,6 +54,8 @@ class AssessSummary:
     mean_p_hit: float
     mean_p_hit_with_rangefinder: float
     min_range_m: float | None
+    stabilized: bool
+    centered_view: bool
     note: str
 
 
@@ -144,10 +148,18 @@ def assess_video(
     cam_tilt_deg: float = 0.0,
     latency_ms: float = 120.0,
     shot_cooldown_frames: int = 15,
+    stabilize: bool = False,
+    center: bool = False,
+    zoom: float = 1.5,
     params=None,
     seed: int = 0,
 ) -> AssessSummary:
-    """Assess engagement feasibility over ``video``; write annotated.mp4 + telemetry."""
+    """Assess engagement feasibility over ``video``; write annotated.mp4 + telemetry.
+
+    ``stabilize`` compensates camera ego-motion first (so MOG2 works on shaky /
+    follow-the-drone footage); ``center`` also writes ``centered.mp4``, a virtual
+    gimbal view that holds the drone in frame centre.
+    """
     params = params or load_params()
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -168,6 +180,7 @@ def assess_video(
     columns = PLATFORM_EXTRA_COLUMNS + FIRING_EXTRA_COLUMNS
 
     cam = estimator = writer = fcm = None
+    centered_writer = gimbal = None
     shots: list[_Shot] = []
     p_hits: list[float] = []
     p_hits_rf: list[float] = []
@@ -177,10 +190,12 @@ def assess_video(
     last_shot_frame = -10**9
     n_frames = n_detected = n_hits = 0
 
-    with VideoFileSource(video) as src, TelemetryWriter(csv_path, extra_columns=columns) as log:
-        fps = src.fps
+    inner = VideoFileSource(video)
+    src = StabilizedSource(inner) if stabilize else inner
+    with src as s, TelemetryWriter(csv_path, extra_columns=columns) as log:
+        fps = s.fps
         dt = 1.0 / fps
-        for fi, frame in enumerate(src.frames()):
+        for fi, frame in enumerate(s.frames()):
             n_frames += 1
             img = frame.image
             if cam is None:
@@ -188,6 +203,11 @@ def assess_video(
                 estimator = TargetEstimator(cam, dt, latency_s=latency_ms / 1000.0, model="cv")
                 writer = cv2.VideoWriter(str(annot_path), cv2.VideoWriter_fourcc(*"mp4v"),
                                          fps, (frame.width, frame.height))
+                if center:
+                    gimbal = VirtualGimbal(frame.width, frame.height, zoom=zoom)
+                    centered_writer = cv2.VideoWriter(
+                        str(out_dir / "centered.mp4"), cv2.VideoWriter_fourcc(*"mp4v"),
+                        fps, (frame.width, frame.height))
                 fcm = FireControlMachine(
                     dt,
                     gimbal_tolerance_deg=float(params.value("gimbal_fire_tolerance_deg")),
@@ -273,6 +293,9 @@ def assess_video(
                 cv2.putText(img, f"drone#{target.id}", (x, y - 6), cv2.FONT_HERSHEY_SIMPLEX,
                             0.5, (0, 230, 0), 1, cv2.LINE_AA)
             _animate_shots(img, shots, fi, gun_px)
+            if centered_writer is not None:  # virtual gimbal view (no HUD), before HUD draw
+                tgt = target.centroid if target is not None else None
+                centered_writer.write(gimbal.view(img.copy(), tgt))
             _draw_hud(img, frame_idx=fi, state=str(state), range_m=range_m,
                       speed_mps=speed_mps, p_hit_val=p_hit_val, shots=len(shots), hits=n_hits)
             writer.write(img)
@@ -283,6 +306,8 @@ def assess_video(
 
     if writer is not None:
         writer.release()
+    if centered_writer is not None:
+        centered_writer.release()
 
     summary = AssessSummary(
         video=str(video), frames=n_frames, detected_frames=n_detected,
@@ -291,6 +316,8 @@ def assess_video(
         mean_p_hit=float(np.mean(p_hits)) if p_hits else 0.0,
         mean_p_hit_with_rangefinder=float(np.mean(p_hits_rf)) if p_hits_rf else 0.0,
         min_range_m=(None if min_range is None else round(min_range, 1)),
+        stabilized=stabilize,
+        centered_view=center,
         note=("Range is estimated from apparent size (mono camera, no rangefinder), "
               "±20-40% — this dominates the error, so P(hit) is low. That is the point: "
               "it shows range as the bottleneck (brief §7)."),

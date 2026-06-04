@@ -7,7 +7,7 @@
 Живая платформа-наблюдатель · оффлайн-анализ стрижей · аналитический слой · активный перехват (sim, опц.)
 
 [![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/release/python-3119/)
-[![Tests](https://img.shields.io/badge/tests-199%20passed-brightgreen.svg)](#-тестирование)
+[![Tests](https://img.shields.io/badge/tests-209%20passed-brightgreen.svg)](#-тестирование)
 [![Lint](https://img.shields.io/badge/ruff-clean-brightgreen.svg)](https://github.com/astral-sh/ruff)
 [![License](https://img.shields.io/badge/license-TBD-lightgrey.svg)](#-лицензия)
 
@@ -88,7 +88,7 @@ flowchart TD
 | **firing (C)** | баллистика (TOF/снос/перехват), бюджет ошибок + P(hit), калибровка, fail-safe автомат огня, sim-спуск, матрица §11 | ✅ |
 | **bench** | сравнение трекинга с эталонами (Norfair) — независимая валидация | ✅ |
 
-**199 тестов зелёных, ruff чист.** Sim-реализации стоят за всеми интерфейсами ядра —
+**209 тестов зелёных, ruff чист.** Sim-реализации стоят за всеми интерфейсами ядра —
 управление работает sim→железо без правок. Проверено на реальных клипах стрижей.
 
 ---
@@ -113,17 +113,20 @@ skyeye/
 │   ├── video_source.py · pipeline.py
 │   ├── audio.py · spectro.py · calls.py
 │   ├── audiovisual.py          # связка полёт ↔ крик (оригинальный вклад)
-│   ├── report.py               # отчёт-картинка (matplotlib таймлайн)
-│   └── visualize.py            # аннотир. видео + спектрограмма (opencv)
+│   ├── report.py · visualize.py  # отчёт-картинка + аннотир. видео/спектрограмма (opencv)
+│   ├── stabilize.py            # стабилизация эго-движения камеры (Source-обёртка)
+│   └── virtual_gimbal.py       # цифровой пан-тилт-зум: держать цель в центре (image-plane IBVS)
 ├── analysis/                   # flight · pursuit_dynamics (pure/PN) · interception_economics
 ├── firing/                     # ВЕТКА C — активный перехват (опц., бриф 2.1)
 │   ├── ballistics.py           # TOF · снос · solve_intercept (фикс-точка)
 │   ├── error_budget.py         # RSS-бюджет (§7) + P(hit) (Rayleigh/CEP)
 │   ├── calibration.py · fire_control.py (§5) · telemetry.py · engagement.py (матрица §11)
-│   └── video_assess.py         # оценка перехвата по видео → annotated.mp4 + HUD + анимация
+│   ├── video_assess.py         # оценка перехвата по видео → annotated.mp4 + HUD + анимация
+│   └── samples.py              # манифест клипа (wingspan/FOV/tilt)
 ├── simulation/                 # target_sim · sensor_sim · platform_sim · range_finder_sim · trigger_sim · render_clip
 └── params.py
 bench/                          # сравнение с эталонами (compare, adapters, Norfair/TRex runners)
+samples/                        # клипы дронов + JSON-манифесты (видео — через Git LFS)
 params.yaml · main_platform.py · main_swifts.py · main_firing.py · main_assess.py
 ```
 
@@ -167,6 +170,9 @@ imageio-ffmpeg, matplotlib — аудио + отчёт ветки B), `yolo` (о
 .venv\Scripts\python.exe main_assess.py [video]          # оценка перехвата ПО ВИДЕО → runs/assess/annotated.mp4
 #   разметка дрона + HUD (дальность по размеру / скорость / состояние / P(hit)) + анимация выстрела.
 #   без аргумента рендерит демо-клип; реальное видео: main_assess.py clip.mp4 --wingspan 1.0 --fov 60 --tilt 5
+#   --stabilize : убрать тряску/увод камеры (работает для трясущегося/ведомого видео)
+#   --center    : доп. вид centered.mp4 — виртуальный гимбал держит дрон в центре
+#   параметры клипа берутся из samples/<name>.json при наличии (см. samples/README.md)
 ```
 
 Аудиовизуальная связка — `skyeye.swifts.audiovisual.analyze_clip(video)`:
@@ -213,7 +219,11 @@ band_energy_4_9khz, call_event`. Любой прогон проверяется 
   дальность по размеру → перехват + P(hit) + автомат огня → annotated.mp4 с HUD и анимацией
   выстрела. На демо-клипе дальность по размеру даёт ~23 м вместо 30 (та самая ошибка
   ±20–40%), и **mean P(hit) 0.1% против 2.9% с дальномером** — узкое место «дальность»
-  буквально видно в кадре. Подставляется любое видео со статичной камеры (`--wingspan/--fov/--tilt`).
+  буквально видно в кадре. Подставляется любое видео (`--wingspan/--fov/--tilt` или манифест).
+- **Нормализация кадра** — `--stabilize` (компенсация эго-движения камеры через
+  feature-flow + RANSAC-аффинность) убирает движение фона **~9×** (3.2 → 0.36 px/кадр на
+  трясущемся клипе), снимая требование статичной камеры → пригодны трясущиеся и «ведомые»
+  ролики. `--center` даёт виртуальный гимбал (image-plane IBVS): дрон всегда в центре кадра.
 
 ---
 
@@ -237,7 +247,7 @@ band_energy_4_9khz, call_event`. Любой прогон проверяется 
 ## 🧪 Тестирование
 
 ```powershell
-.venv\Scripts\python.exe -m pytest    # 199 passed
+.venv\Scripts\python.exe -m pytest    # 209 passed
 ```
 
 core: геометрия, телеметрия, интерфейсы, MOG2, MOT, IMM. platform: цель/сенсор/привод,

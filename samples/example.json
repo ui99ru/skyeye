@@ -1,0 +1,8 @@
+{
+  "wingspan_m": 1.2,
+  "hfov_deg": 60,
+  "cam_tilt_deg": 8,
+  "license": "CC-BY-4.0",
+  "source": "https://example.org/your-clip",
+  "notes": "Example manifest — copy to <your-clip>.json next to <your-clip>.mp4"
+}
