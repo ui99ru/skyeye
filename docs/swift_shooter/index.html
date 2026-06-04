@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Paintball Swift Safari 🐦💦</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b1220;overflow:hidden;
+    font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none;}
+  #cam{display:none;}
+  #game{position:fixed;inset:0;width:100%;height:100%;display:block;}
+  #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:16px;text-align:center;padding:24px;
+    background:radial-gradient(120% 120% at 50% 20%,#274060,#0b1220);}
+  #start h1{font-size:7vw;margin:0;}
+  #start p{opacity:.85;max-width:560px;line-height:1.5;font-size:4vw;}
+  button{font-size:5vw;padding:14px 28px;border:0;border-radius:14px;
+    background:#39d353;color:#06210f;font-weight:700;}
+  .small{font-size:3.2vw;opacity:.7;}
+</style>
+</head>
+<body>
+  <video id="cam" playsinline muted></video>
+  <canvas id="game"></canvas>
+  <div id="start">
+    <h1>🐦💦 Paintball Swift Safari</h1>
+    <p>Наведи телефон на небо и тапай, чтобы стрелять краской по стрижам.
+    Промахи — из-за разброса маркера (как в симуляторе). Ни один стриж не пострадал:
+    они просто вякают и летят дальше.</p>
+    <button id="go">Поехали</button>
+    <p class="small">Нужен доступ к камере. Без камеры играем на нарисованном небе.</p>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
