@@ -38,9 +38,14 @@ SAMPLES = Path(__file__).resolve().parent.parent / "samples"
 def _ffmpeg() -> str:
     try:
         import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
     except ImportError:
+        pass
+    import shutil
+    exe = shutil.which("ffmpeg")
+    if not exe:
         sys.exit("ffmpeg not found: pip install imageio-ffmpeg (or put ffmpeg on PATH)")
-    return imageio_ffmpeg.get_ffmpeg_exe()
+    return exe
 
 
 def _is_url(s: str) -> bool:
@@ -88,13 +93,16 @@ def main() -> None:
     ap.add_argument("--start", default=None, help="trim start (e.g. 00:03)")
     ap.add_argument("--duration", type=float, default=None, help="trim seconds (e.g. 6)")
     ap.add_argument("--height", type=int, default=720, help="downscale height px")
+    ap.add_argument("--outdir", default=None,
+                    help="output directory (default: samples/)")
     ap.add_argument("--license", default="", help="clip license (for the manifest)")
     ap.add_argument("--notes", default="", help="free-text notes")
     args = ap.parse_args()
 
-    SAMPLES.mkdir(parents=True, exist_ok=True)
-    out_mp4 = SAMPLES / f"{args.name}.mp4"
-    out_json = SAMPLES / f"{args.name}.json"
+    outdir = Path(args.outdir).resolve() if args.outdir else SAMPLES
+    outdir.mkdir(parents=True, exist_ok=True)
+    out_mp4 = outdir / f"{args.name}.mp4"
+    out_json = outdir / f"{args.name}.json"
 
     with tempfile.TemporaryDirectory() as td:
         src = _download(args.source, Path(td), args.height) if _is_url(args.source) \
