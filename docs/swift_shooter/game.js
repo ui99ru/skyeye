@@ -23,6 +23,16 @@ let score = 0, shots = 0, hits = 0, combo = 0, bestCombo = 0;
 let ammo = 20, maxAmmo = 20, reloadT = 0;
 let spawnT = 0, clouds = [];
 
+// Detection mode (?clip=NAME): targets come from OUR real MOG2 + tracker output
+// (clips/NAME.tracks.json over clips/NAME.mp4), so you shoot the swifts the system
+// actually detected — closing the loop detection (B) -> target -> spread/hit (C).
+const CLIP = new URLSearchParams(location.search).get('clip');
+const DETMODE = !!CLIP;
+let trk = null;                          // {fps,width,height,n_frames,frames:[[{id,x,y,w,h}]]}
+let detTargets = [];                     // current frame targets in canvas coords {id,cx,cy,r}
+let vfit = { scale: 1, dx: 0, dy: 0 };   // video -> canvas cover transform
+const taggedIds = new Map();             // track id -> time tagged (ms), for the splat flash
+
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = cv.width = Math.floor(window.innerWidth * DPR);
@@ -47,20 +57,40 @@ function gauss() {
 async function startGame() {
   startEl.style.display = 'none';
   started = true;
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' } }, audio: false,
-    });
-    video.srcObject = stream;
-    await video.play();
-    useCam = true;
-  } catch (e) {
-    useCam = false;
+  if (DETMODE) {
+    try {
+      trk = await (await fetch(`clips/${CLIP}.tracks.json`)).json();
+      video.src = `clips/${CLIP}.mp4`;
+      video.loop = true; video.muted = true; video.playsInline = true;
+      await video.play();
+      useCam = true;            // reuse the video-draw path for the clip background
+    } catch (e) { useCam = false; }
+  } else {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } }, audio: false,
+      });
+      video.srcObject = stream;
+      await video.play();
+      useCam = true;
+    } catch (e) {
+      useCam = false;
+    }
   }
   last = performance.now();
   requestAnimationFrame(loop);
 }
 document.getElementById('go').addEventListener('click', startGame);
+
+if (DETMODE) {
+  document.querySelector('#start h1').textContent = '🎯 Стрельба по обнаруженным стрижам';
+  document.querySelector('#start p').textContent =
+    'Цели — стрижи, которых нашёл НАШ детектор (MOG2 + трекер). Зелёные рамки с ' +
+    'номерами — его реальный выход на записи. Тапай, чтобы красить обнаруженных; ' +
+    'промахи — из-за разброса маркера.';
+  const small = document.querySelector('#start .small');
+  if (small) small.textContent = 'Камера не нужна — играем по записи с разметкой детектора.';
+}
 
 // ---- swift -----------------------------------------------------------------
 
@@ -149,20 +179,27 @@ function fireAt(ax, ay) {
   const iy = ay + gauss() * sigma;
   tracers.push({ x0: gun.x, y0: gun.y, x: ix, y: iy, born: performance.now() });
 
-  // nearest swift to the impact, within its body
-  let tagged = null, bestD = 1e9;
-  for (const sw of swifts) {
-    if (sw.paint) continue;
-    const dd = Math.hypot(sw.x - ix, sw.y - iy);
-    if (dd < sw.size * 1.15 && dd < bestD) { bestD = dd; tagged = sw; }
+  let hit = false;
+  if (DETMODE) {
+    // hit-test against the swifts OUR detector found this frame
+    let best = null, bd = 1e9;
+    for (const t of detTargets) {
+      const dd = Math.hypot(t.cx - ix, t.cy - iy);
+      if (dd < t.r * 1.25 && dd < bd) { bd = dd; best = t; }
+    }
+    if (best) { taggedIds.set(best.id, performance.now()); hit = true; }
+  } else {
+    // nearest sprite swift to the impact, within its body
+    let tagged = null, bestD = 1e9;
+    for (const sw of swifts) {
+      if (sw.paint) continue;
+      const dd = Math.hypot(sw.x - ix, sw.y - iy);
+      if (dd < sw.size * 1.15 && dd < bestD) { bestD = dd; tagged = sw; }
+    }
+    if (tagged) { tagged.paint = { ox: ix - tagged.x, oy: iy - tagged.y }; tagged.flut = 0.6; hit = true; }
   }
-  if (tagged) {
-    tagged.paint = { ox: ix - tagged.x, oy: iy - tagged.y };
-    tagged.flut = 0.6;
-    hits++;
-    combo++;
-    bestCombo = Math.max(bestCombo, combo);
-    score += 10 * combo;
+  if (hit) {
+    hits++; combo++; bestCombo = Math.max(bestCombo, combo); score += 10 * combo;
     if (navigator.vibrate) navigator.vibrate(30);
   } else {
     combo = 0;
@@ -187,7 +224,9 @@ function drawBackground() {
     const vw = video.videoWidth, vh = video.videoHeight;
     const scale = Math.max(W / vw, H / vh);
     const dw = vw * scale, dh = vh * scale;
-    ctx.drawImage(video, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    const dx = (W - dw) / 2, dy = (H - dh) / 2;
+    vfit = { scale, dx, dy };          // remember the cover transform for box mapping
+    ctx.drawImage(video, dx, dy, dw, dh);
   } else {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#4a78b0'); g.addColorStop(1, '#bcd6ea');
@@ -211,6 +250,11 @@ function drawHUD() {
     ctx.fillStyle = col || '#fff'; ctx.fillText(s, x, y);
   };
   line(`💦 ${score}   точность ${acc}%   комбо x${combo}`, 12 * DPR, 12 * DPR);
+  if (DETMODE) {
+    ctx.font = `${12 * DPR}px -apple-system,Segoe UI,Roboto,sans-serif`;
+    line('цели: MOG2 + трекер (наша детекция)', 12 * DPR, 84 * DPR, '#39d353');
+    ctx.font = `${18 * DPR}px -apple-system,Segoe UI,Roboto,sans-serif`;
+  }
   // ammo dots
   const ay = 40 * DPR;
   for (let i = 0; i < maxAmmo; i++) {
@@ -232,15 +276,42 @@ function loop(ts) {
   last = ts;
 
   if (reloadT > 0) { reloadT -= dt; if (reloadT <= 0) ammo = maxAmmo; }
-  spawnT -= dt;
-  if (spawnT <= 0 && swifts.length < 7) { swifts.push(new Swift()); spawnT = 0.6 + Math.random() * 1.1; }
-  for (const sw of swifts) sw.update(dt);
-  swifts = swifts.filter(s => !s.off());
+  if (!DETMODE) {
+    spawnT -= dt;
+    if (spawnT <= 0 && swifts.length < 7) { swifts.push(new Swift()); spawnT = 0.6 + Math.random() * 1.1; }
+    for (const sw of swifts) sw.update(dt);
+    swifts = swifts.filter(s => !s.off());
+  }
 
   drawBackground();
 
-  // tracers (paint balls in flight)
   const now = performance.now();
+
+  // detection mode: draw OUR detector's boxes + IDs, and make them the targets
+  detTargets = [];
+  if (DETMODE && trk) {
+    const idx = Math.min(trk.n_frames - 1, Math.max(0, Math.floor(video.currentTime * trk.fps)));
+    ctx.font = `${12 * DPR}px monospace`;
+    for (const b of (trk.frames[idx] || [])) {
+      const cx = vfit.dx + (b.x + b.w / 2) * vfit.scale;
+      const cy = vfit.dy + (b.y + b.h / 2) * vfit.scale;
+      const bw = b.w * vfit.scale, bh = b.h * vfit.scale;
+      const r = Math.max(bw, bh) / 2;
+      detTargets.push({ id: b.id, cx, cy, r });
+      const isTag = (now - (taggedIds.get(b.id) || -1e9)) < 700;
+      ctx.strokeStyle = isTag ? '#ff7a1a' : 'rgba(57,211,83,0.95)';
+      ctx.lineWidth = 2 * DPR;
+      ctx.strokeRect(cx - bw / 2, cy - bh / 2, Math.max(bw, 6 * DPR), Math.max(bh, 6 * DPR));
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.fillText('#' + b.id, cx - bw / 2, cy - bh / 2 - 4 * DPR);
+      if (isTag) {
+        ctx.fillStyle = '#ff7a1a';
+        ctx.beginPath(); ctx.arc(cx, cy, Math.max(r * 0.5, 5 * DPR), 0, 7); ctx.fill();
+      }
+    }
+  }
+
+  // tracers (paint balls in flight)
   for (const tr of tracers) {
     const f = Math.min((now - tr.born) / 120, 1);
     const x = tr.x0 + (tr.x - tr.x0) * f, y = tr.y0 + (tr.y - tr.y0) * f;
