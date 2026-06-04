@@ -72,6 +72,12 @@ def main() -> None:
           f"shots {summary.shots}, sampled hits {summary.hits_sampled}")
     print(f"mean P(hit): size-based {summary.mean_p_hit:.1%}  vs  "
           f"with rangefinder {summary.mean_p_hit_with_rangefinder:.1%}")
+    if summary.range_band_m is not None:
+        rlo, rhi = summary.range_band_m
+        plo, phi = summary.p_hit_band
+        print(f"prior-ambiguity band (closest approach): range {rlo}-{rhi} m, "
+              f"P(hit) {plo:.1%}-{phi:.1%}  "
+              f"— wingspan/FOV unknown, so range is a band not a number")
     print(summary.note)
 
 

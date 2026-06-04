@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "note": "Closed-set model catalog -> wingspan prior for monocular range (branch C). wingspan_m = max horizontal extent: true wingspan for fixed-wing, motor-to-motor diagonal for a multirotor. Identify a target by matching aliases against text metadata now (scripts/infer_params.py); a visual classifier can replace that behind the same identify() interface later. class 'manned' = a crewed aircraft, NOT a drone (flagged, likely out of scope). Sources are nominal spec figures; treat as low-confidence priors.",
+  "models": [
+    {"id": "dji-mavic", "name": "DJI Mavic (2/3)", "class": "quad", "wingspan_m": 0.38, "aliases": ["mavic 3", "mavic 2", "mavic"], "source": "DJI spec, ~380 mm diagonal w/o props"},
+    {"id": "dji-mini", "name": "DJI Mini", "class": "quad", "wingspan_m": 0.25, "aliases": ["dji mini", "mini 2", "mini 3", "mini 4", "mavic mini"], "source": "DJI spec, ~245 mm diagonal"},
+    {"id": "dji-air", "name": "DJI Air", "class": "quad", "wingspan_m": 0.30, "aliases": ["dji air", "air 2s", "air 2", "air 3"], "source": "DJI spec, ~300 mm diagonal"},
+    {"id": "dji-phantom", "name": "DJI Phantom", "class": "quad", "wingspan_m": 0.35, "aliases": ["dji phantom", "phantom 4", "phantom 3"], "source": "DJI spec, 350 mm diagonal"},
+    {"id": "dji-avata", "name": "DJI Avata", "class": "quad", "wingspan_m": 0.18, "aliases": ["avata"], "source": "DJI spec, ~180 mm, ducted"},
+    {"id": "autel-evo", "name": "Autel EVO", "class": "quad", "wingspan_m": 0.35, "aliases": ["autel evo", "autel"], "source": "Autel spec, ~350 mm diagonal"},
+    {"id": "fpv-5inch", "name": "FPV 5\" freestyle/racing quad", "class": "quad", "wingspan_m": 0.25, "aliases": ["cinewhoop", "racing drone", "racing quad", "freestyle drone", "5 inch", "5-inch", "fpv freestyle", "fpv"], "source": "typical 5-inch prop quad, ~220-250 mm motor-to-motor"},
+    {"id": "fpv-wing", "name": "FPV flying wing", "class": "fixed-wing", "wingspan_m": 0.90, "aliases": ["fpv wing", "flying wing", "long range wing"], "source": "typical FPV wing (e.g. AR Wing / ZOHD), ~0.8-1.0 m"},
+    {"id": "rc-f4-phantom", "name": "RC F-4 Phantom (EDF jet)", "class": "fixed-wing", "wingspan_m": 1.20, "aliases": ["f-4 phantom", "f4 phantom", "f-4", "edf jet", "rc jet", "scale jet"], "source": "typical sport-scale RC F-4, ~1.0-1.4 m"},
+    {"id": "ds-glider", "name": "Dynamic-soaring RC glider", "class": "fixed-wing", "wingspan_m": 1.60, "aliases": ["dynamic soaring", "ds glider", "slope glider", "sailplane", "glider"], "source": "typical DS slope glider, ~1.5-3.0 m"},
+    {"id": "cherokee", "name": "Great Planes Cherokee (RC)", "class": "fixed-wing", "wingspan_m": 1.40, "aliases": ["cherokee"], "source": "RC sport plane, ~1.2-1.5 m"},
+    {"id": "rc-plane-generic", "name": "Generic RC plane / warbird", "class": "fixed-wing", "wingspan_m": 1.40, "aliases": ["rc plane", "rc airplane", "warbird", "fixed wing", "fixed-wing", "skywalker"], "source": "generic sport RC, ~1.4 m"},
+    {"id": "shahed-136", "name": "Shahed-136 / Geran-2", "class": "fixed-wing", "wingspan_m": 2.50, "aliases": ["shahed", "geran", "geran-2"], "source": "OSINT, 2.5 m delta"},
+    {"id": "orlan-10", "name": "Orlan-10", "class": "fixed-wing", "wingspan_m": 3.10, "aliases": ["orlan"], "source": "OSINT, 3.1 m"},
+    {"id": "bayraktar-tb2", "name": "Bayraktar TB2", "class": "fixed-wing", "wingspan_m": 12.00, "aliases": ["bayraktar", "tb2"], "source": "Baykar spec, 12 m"},
+    {"id": "lancet", "name": "ZALA Lancet", "class": "fixed-wing", "wingspan_m": 1.65, "aliases": ["lancet"], "source": "OSINT, ~1.65 m X-wing"},
+    {"id": "switchblade", "name": "Switchblade 300", "class": "fixed-wing", "wingspan_m": 0.60, "aliases": ["switchblade"], "source": "AeroVironment, ~0.6 m"},
+    {"id": "yak-52", "name": "Yak-52 (MANNED aerobatic)", "class": "manned", "wingspan_m": 9.30, "aliases": ["yak 52", "yak-52", "yak52"], "source": "full-scale aircraft spec, 9.30 m"},
+    {"id": "jetson-one", "name": "Jetson ONE (MANNED eVTOL)", "class": "manned", "wingspan_m": 2.40, "aliases": ["jetson one", "jetson"], "source": "Jetson spec, ~2.4 m, 8 rotors"}
+  ]
+}

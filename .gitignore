@@ -29,7 +29,8 @@ Thumbs.db
 .idea/
 
 # Datasets / models / video (heavy, fetched separately)
-datasets/
+# (scope to data/ so the source package skyeye/datasets/ stays tracked)
+data/datasets/
 weights/
 data/video/
 *.pt

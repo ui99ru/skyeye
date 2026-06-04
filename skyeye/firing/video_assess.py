@@ -32,6 +32,7 @@ from skyeye.firing.ballistics import BallisticsParams, solve_intercept
 from skyeye.firing.calibration import linear_model
 from skyeye.firing.error_budget import build_error_sources, p_hit, rss
 from skyeye.firing.fire_control import FireControlMachine
+from skyeye.firing.range_band import range_phit_band
 from skyeye.firing.telemetry import FIRING_EXTRA_COLUMNS, RunMeta
 from skyeye.params import load_params
 from skyeye.platform.estimator import TargetEstimator
@@ -57,6 +58,10 @@ class AssessSummary:
     stabilized: bool
     centered_view: bool
     note: str
+    # Honest ambiguity band: range + P(hit) at closest approach swept over a grid
+    # of size/FOV priors (None when nothing was detected). See range_band.py.
+    range_band_m: tuple[float, float] | None = None
+    p_hit_band: tuple[float, float] | None = None
 
 
 @dataclass
@@ -309,6 +314,9 @@ def assess_video(
     if centered_writer is not None:
         centered_writer.release()
 
+    band = (range_phit_band(min_range, wingspan_m, hfov_deg, bp, params)
+            if min_range is not None else None)
+
     summary = AssessSummary(
         video=str(video), frames=n_frames, detected_frames=n_detected,
         wingspan_m=wingspan_m, hfov_deg=hfov_deg, range_source="size-based (no rangefinder)",
@@ -321,6 +329,8 @@ def assess_video(
         note=("Range is estimated from apparent size (mono camera, no rangefinder), "
               "±20-40% — this dominates the error, so P(hit) is low. That is the point: "
               "it shows range as the bottleneck (brief §7)."),
+        range_band_m=(None if band is None else band["range_m"]),
+        p_hit_band=(None if band is None else band["p_hit"]),
     )
     RunMeta(target_profile="drone", distance_m=summary.min_range_m or 0.0,
             hits=n_hits, shots=len(shots), weather="video",
