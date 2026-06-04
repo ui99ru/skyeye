@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|---|---|---|
 | **Drone-vs-Bird** | видео | RGB | наземн., движ. камера, птицы | research-only | ✗ | email-соглашение | `frame n (x y w h cls)*` | **1** |
 | **Anti-UAV** | видео | RGB+ИК | наземн., трекинг | MIT | ✓ | прямое | json bbox+attrs+exists | 2 |
-| **NPS-Drones** | видео | RGB | наземн., небо, далеко | не указана⚠ | ✗ | 2 источника | VisDrone→YOLO | 3 |
+| **NPS-Drones** | видео | RGB | наземн., небо, далеко | BSD-3 ✓ | ✓ | прямое | xyxy gt (`Clip_N_gt.txt`) | 3 |
 | **Det-Fly** | фото | RGB | **air-to-air** | MIT | ✓ | прямое | VOC-XML | 4 |
 | FL-Drones | видео | RGB | наземн. | по запросу автора | ✗ | непублично | bbox | 9 |
 
@@ -38,8 +38,9 @@
 ### 3. NPS-Drones
 - **Доступ:** видео — [Purdue/Bouman](https://engineering.purdue.edu/~bouman/UAV_Dataset/);
   аннотации — [Dogfight repo](https://github.com/mwaseema/Drone-Detection#annotations).
-- **Лицензия:** не указана явно — **уточнить** перед использованием/редистрибуцией.
-- **Формат:** VisDrone-стиль → YOLO (скрипты конверсии в Dogfight).
+- **Лицензия:** **BSD-3-Clause** (Bouman 2022, подтверждена `LICENSE.txt`) — коммерч. ок + атрибуция.
+- **Формат:** оригинал — `Clip_N_gt.txt`: `time_layer: <кадр> detections: (x1 y1 x2 y2)` (xyxy);
+  Dogfight-репо даёт YOLO-конверсию. `Videos.zip` 2.03 ГБ, 50 клипов, bbox ~18×22px.
 - **Сильное:** мелкий объект (15–40 px) на чистом небе — то, чего не было в наших роликах.
 
 ### 4. Det-Fly

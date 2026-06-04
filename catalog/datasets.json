@@ -44,14 +44,14 @@
       "modalities": ["rgb"],
       "pov": "ground observer, sky background",
       "content": "small/distant drones against sky (long ranges)",
-      "annotation_format": "visdrone-style -> yolo",
-      "label_schema": "VisDrone bbox; conversion scripts in Dogfight repo",
-      "license": "unspecified — VERIFY before use/redistribute",
-      "commercial": false,
-      "access": "videos + annotations from two sources",
-      "download": ["https://engineering.purdue.edu/~bouman/UAV_Dataset/", "https://github.com/mwaseema/Drone-Detection#annotations"],
+      "annotation_format": "nps-gt-xyxy",
+      "label_schema": "per clip Clip_<N>_gt.txt: 'time_layer: <frame> detections: (x1, y1, x2, y2)' (corner xyxy). Dogfight repo offers a YOLO-converted alt.",
+      "license": "BSD-3-Clause (Bouman 2022) — confirmed",
+      "commercial": true,
+      "access": "direct download",
+      "download": ["https://engineering.purdue.edu/~bouman/UAV_Dataset/Videos.zip", "https://engineering.purdue.edu/~bouman/UAV_Dataset/Video_Annotation.zip", "https://github.com/mwaseema/Drone-Detection#annotations"],
       "contact": "",
-      "notes": "Best for small-object (15-40 px) detection on clean sky. Videos at Purdue/Bouman; labels via Dogfight repo."
+      "notes": "Videos.zip 2.03 GB, 50 clips; original gt is xyxy (Video_Annotation.zip, 759 KB). Tiny bboxes (~18x22 px) -> best for small-object (15-40 px) detection on sky. License BSD-3 confirmed (commercial OK + attribution)."
     },
     {
       "id": "det-fly",
@@ -68,7 +68,7 @@
       "access": "direct download",
       "download": ["https://github.com/Jake-WU/Det-Fly", "https://universe.roboflow.com/detfly-iwauj/det-fly-jafoc"],
       "contact": "",
-      "notes": "Air-to-air (NOT ground observer) -> good for YOLO clutter/background training, weak for the ground-observer geometry path. Images only (no track continuity)."
+      "notes": "Air-to-air (NOT ground observer) -> good for YOLO clutter/background training, weak for the ground-observer geometry path. Images only (no track continuity). Download is OneDrive/Baidu only (not script-friendly) — use the Roboflow mirror with an API key or fetch manually."
     },
     {
       "id": "fl-drones",
