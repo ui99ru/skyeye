@@ -66,53 +66,64 @@ document.getElementById('go').addEventListener('click', startGame);
 
 class Swift {
   constructor() {
-    const fromLeft = Math.random() < 0.5;
-    this.dir = fromLeft ? 1 : -1;
-    this.x = fromLeft ? -60 : W + 60;
-    this.base = H * (0.12 + Math.random() * 0.5);
-    this.y = this.base;
-    this.spd = (1.2 + Math.random() * 1.8) * DPR * this.dir;
-    this.amp = (16 + Math.random() * 60) * DPR;
-    this.f = 1.5 + Math.random() * 2.5;
-    this.size = (12 + Math.random() * 16) * DPR;   // bigger = nearer = easier
-    this.t = Math.random() * 10;
-    this.flut = 0;
-    this.paint = null;       // {ox, oy} paint dot offset once tagged
-    this.wing = 0;
+    this.x = (0.2 + Math.random() * 0.6) * W;
+    this.y = (0.15 + Math.random() * 0.5) * H;
+    this.heading = Math.random() * Math.PI * 2;
+    this.speed = (0.14 + Math.random() * 0.08) * W;   // px/s
+    this.size = (12 + Math.random() * 12) * DPR;       // bigger = nearer = easier
+    this.turn = 0;        // rad/s (also the bank)
+    this.burst = 0;       // seconds left of a darting burst
+    this.flut = 0;        // flutter after being tagged
+    this.paint = null;    // {ox, oy} once tagged
   }
   update(dt) {
-    this.t += dt;
-    this.x += this.spd * (this.flut > 0 ? 2.4 : 1);
-    this.base += Math.sin(this.t * 0.4) * 0.7 * DPR;
-    this.y = this.base + Math.sin(this.t * this.f) * this.amp
-      + Math.sin(this.t * 2.3) * 8 * DPR;
+    // erratic swift flight: random-walk heading + occasional sharp banking bursts
+    if (this.burst > 0) this.burst -= dt;
+    else if (Math.random() < 0.04) {
+      this.burst = 0.15 + Math.random() * 0.35;
+      this.turn = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 6);
+    } else {
+      this.turn += (gauss() * 2 - this.turn) * dt * 3;
+    }
+    this.heading += this.turn * dt;
+    // steer back toward centre near an edge
+    const m = 0.1;
+    if (this.x < W * m || this.x > W * (1 - m) || this.y < H * m || this.y > H * (1 - m)) {
+      const toC = Math.atan2(H / 2 - this.y, W / 2 - this.x);
+      const d = ((toC - this.heading + Math.PI) % (2 * Math.PI)) - Math.PI;
+      this.heading += Math.max(-1, Math.min(1, d)) * dt * 3;
+    }
+    const sp = this.speed * (this.burst > 0 ? 1.7 : 1) * (this.flut > 0 ? 1.5 : 1);
+    this.x += Math.cos(this.heading) * sp * dt;
+    this.y += Math.sin(this.heading) * sp * dt;
     if (this.flut > 0) this.flut -= dt;
-    this.wing = Math.sin(this.t * 16);
   }
-  off() { return this.x < -90 || this.x > W + 90; }
+  off() { return this.x < -120 || this.x > W + 120 || this.y < -120 || this.y > H + 120; }
   draw() {
-    const s = this.size, d = this.dir;
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.scale(d, 1);
-    ctx.fillStyle = 'rgba(25,25,30,0.92)';
+    const s = this.size;
+    const bank = Math.max(-1, Math.min(1, this.turn / 8));
+    const ax = Math.cos(this.heading), ay = Math.sin(this.heading);   // forward
+    const px = -ay, py = ax;                                          // left-perp
+    ctx.strokeStyle = 'rgba(26,26,32,0.95)';
+    ctx.lineCap = 'round';
     // body
+    ctx.lineWidth = Math.max(s * 0.16, 2);
     ctx.beginPath();
-    ctx.ellipse(0, 0, s * 0.5, s * 0.22, 0, 0, 7);
-    ctx.fill();
-    // scythe wings (sweep changes with the wingbeat)
-    const sweep = 0.5 + 0.35 * this.wing;
-    ctx.beginPath();
-    ctx.moveTo(-s * 0.1, -s * 0.05);
-    ctx.quadraticCurveTo(-s * 0.5, -s * sweep, -s * 1.0, -s * 0.15);
-    ctx.quadraticCurveTo(-s * 0.5, -s * 0.1, -s * 0.1, s * 0.05);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(-s * 0.1, s * 0.02);
-    ctx.quadraticCurveTo(-s * 0.45, s * sweep * 0.8, -s * 0.95, s * 0.2);
-    ctx.quadraticCurveTo(-s * 0.45, s * 0.12, -s * 0.1, -s * 0.02);
-    ctx.fill();
-    ctx.restore();
+    ctx.moveTo(this.x - ax * s * 0.22, this.y - ay * s * 0.22);
+    ctx.lineTo(this.x + ax * s * 0.18, this.y + ay * s * 0.18);
+    ctx.stroke();
+    // swept-back scythe wings, banked into the turn
+    ctx.lineWidth = Math.max(s * 0.10, 2);
+    for (const [side, scale] of [[1, 1 + 0.25 * bank], [-1, 1 - 0.25 * bank]]) {
+      const rx = this.x - ax * s * 0.05, ry = this.y - ay * s * 0.05;
+      const mx = rx + px * side * s * 0.30 * scale - ax * s * 0.12;
+      const my = ry + py * side * s * 0.30 * scale - ay * s * 0.12;
+      const tx = rx + px * side * s * 0.52 * scale - ax * s * 0.40;
+      const ty = ry + py * side * s * 0.52 * scale - ay * s * 0.40;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry); ctx.lineTo(mx, my); ctx.lineTo(tx, ty);
+      ctx.stroke();
+    }
     if (this.paint) {
       ctx.fillStyle = '#ff7a1a';
       ctx.beginPath();
