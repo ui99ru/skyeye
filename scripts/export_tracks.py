@@ -7,7 +7,7 @@ Runs the *real* ``MOG2Detector`` + ``MultiObjectTracker`` over a clip and writes
 actually found (boxes/IDs come straight from here), closing the loop
 detection (B) -> target -> spread/hit (C).
 
-    python scripts/export_tracks.py runs/swifts.mp4 --out docs/swift_shooter/clips/swifts.tracks.json
+    python scripts/export_tracks.py runs/swifts.mp4 --out clips/swifts.tracks.json
 
 The clip the browser plays must be H.264 (``ffmpeg`` transcode) and the tracks must
 be exported from *that* file so frame indices line up.
