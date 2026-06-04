@@ -40,6 +40,20 @@ NPS-Drones/FL-Drones, Kaggle "Drone Detection Dataset". Open stock: Pexels,
 Pixabay, Wikimedia Commons. YouTube via `yt-dlp` (use the Creative-Commons filter).
 Best accuracy: film it yourself on a tripod and record the wingspan + FOV.
 
+## One-command download + prepare (run locally)
+
+`scripts/prepare_clip.py` wraps `yt-dlp` + `ffmpeg`: downloads, trims, downscales,
+and writes the manifest into `samples/` in one go (the sandbox blocks YouTube, so
+run it on your own machine; `pip install yt-dlp` first):
+
+```bash
+python scripts/prepare_clip.py "https://youtu.be/ID" --name flyby \
+    --wingspan 1.0 --fov 60 --tilt 5 --start 00:03 --duration 6 --license "CC-BY-4.0"
+python main_assess.py samples/flyby.mp4 --stabilize --center
+```
+
+A local file works too (skips the download): `prepare_clip.py myclip.mov --name flyby --wingspan 1.0`.
+
 ## Committing video to git
 
 Videos are heavy binaries — use **Git LFS** for real clips:
