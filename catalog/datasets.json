@@ -27,14 +27,14 @@
       "modalities": ["rgb", "ir"],
       "pov": "ground observer (tracking)",
       "content": "multi-scale UAV tracking; Anti-UAV300 = RGB+IR, 410/600 = thermal-only",
-      "annotation_format": "json-bbox-attrs",
-      "label_schema": "per frame: bbox + attributes + exists flag",
+      "annotation_format": "antiuav-seq-json",
+      "label_schema": "per-seq visible.json/infrared.json: {exist:[0/1 per frame], gt_rect:[[x,y,w,h] per frame]} (xywh = our bbox); attributes (TC/OV/SV/FM + difficulty) in label_new/{train,val,test}.json",
       "license": "MIT",
       "commercial": true,
       "access": "direct download",
-      "download": ["https://github.com/ZhaoJ9014/Anti-UAV", "https://anti-uav.github.io/"],
+      "download": ["https://drive.google.com/file/d/1NPYaop35ocVTYWHOYQQHn8YHsM9jmLGr/view", "https://github.com/ZhaoJ9014/Anti-UAV", "https://anti-uav.github.io/"],
       "contact": "",
-      "notes": "Use Anti-UAV300 (RGB+IR). Single-target tracking -> MOTA/IDF1 + IR channel. Baidu pw sagx for 300."
+      "notes": "Anti-UAV300 = 6.04 GB, ~318 seqs each with visible.mp4+visible.json (RGB) and infrared.mp4+infrared.json (IR), ~1000 frames/seq. Built-in split (visible: train/val/test = 160/67/91). gt_rect is xywh -> direct adapter; exist flag gates emission. Single-target -> MOTA/IDF1 + IR channel. Drive file-id 1NPYaop35ocVTYWHOYQQHn8YHsM9jmLGr; Baidu pw sagx."
     },
     {
       "id": "nps-drones",
