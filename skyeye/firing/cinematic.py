@@ -21,7 +21,7 @@ modelled physics.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from math import cos, sin
+from math import atan2, cos, sin
 from pathlib import Path
 
 import cv2
@@ -31,7 +31,7 @@ from skyeye.core.geometry import CameraModel, world_to_angles, world_to_pixel
 from skyeye.firing.ballistics import BallisticsParams
 from skyeye.firing.error_budget import build_error_sources, p_hit, rss
 from skyeye.params import load_params
-from skyeye.simulation.render_clip import _draw_drone, _sky_background
+from skyeye.simulation.render_clip import _sky_background
 
 
 @dataclass
@@ -67,14 +67,40 @@ def _approach_path(fps, *, v_mps, start, end, alt_m, post_s):
     return pts, np.array([direction[0] * v_mps, direction[1] * v_mps, 0.0])
 
 
-def _draw_drone_rot(img, px, py, span_px, angle_rad):
-    """Drone silhouette rotated by ``angle_rad`` (for the tumble after a hit)."""
-    span = max(span_px, 4.0)
-    c, s = cos(angle_rad), sin(angle_rad)
-    half = span / 2.0
-    p1 = (int(px - half * c), int(py - half * s))
-    p2 = (int(px + half * c), int(py + half * s))
-    cv2.line(img, p1, p2, (55, 50, 48), max(int(span * 0.10), 2), cv2.LINE_AA)
+def _draw_plane(img, px, py, span_px, heading_rad, colour=(55, 50, 48)):
+    """A small fixed-wing top-view glyph: fuselage + swept wings + tailplane.
+
+    ``heading_rad`` is the nose direction in screen coords, so the plane points
+    along its travel (and spins when ``heading_rad`` includes the tumble).
+    """
+    span = max(span_px, 7.0)
+    along = np.array([cos(heading_rad), sin(heading_rad)])
+    perp = np.array([-along[1], along[0]])
+    p = np.array([float(px), float(py)])
+    th = max(int(span * 0.07), 2)
+
+    def _ln(a, b, t):
+        cv2.line(img, tuple(a.astype(int)), tuple(b.astype(int)), colour, t, cv2.LINE_AA)
+
+    _ln(p - along * span * 0.45, p + along * span * 0.55, th)               # fuselage
+    wc = p - along * span * 0.05                                            # wing root
+    _ln(wc + perp * span * 0.5 - along * span * 0.12,
+        wc - perp * span * 0.5 - along * span * 0.12, th)                   # swept wing
+    tc = p - along * span * 0.40                                            # tail
+    _ln(tc + perp * span * 0.22, tc - perp * span * 0.22, max(th - 1, 1))   # tailplane
+
+
+def _draw_reticle(img, px, py, size, colour=(0, 230, 0)):
+    """Corner-bracket tracking box + centre cross (the 'camera locked on' cue)."""
+    h = int(max(size, 16))
+    x, y = int(px), int(py)
+    g = max(h // 3, 5)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cx, cy = x + sx * h, y + sy * h
+            cv2.line(img, (cx, cy), (cx - sx * g, cy), colour, 2, cv2.LINE_AA)
+            cv2.line(img, (cx, cy), (cx, cy - sy * g), colour, 2, cv2.LINE_AA)
+    cv2.drawMarker(img, (x, y), colour, cv2.MARKER_CROSS, 12, 1, cv2.LINE_AA)
 
 
 def _text(img, s, x, y, colour=(255, 255, 255)):
@@ -120,15 +146,16 @@ def render_intercept(
     gun_px = (width // 2, height - 1)
     dt = 1.0 / fps
 
+    pan0, tilt0 = pan_s, tilt_s
     bg = _sky_background(width, height, seed)
     writer = cv2.VideoWriter(str(out_path), cv2.VideoWriter_fourcc(*"mp4v"), fps,
                              (width, height))
 
     killed = False
-    dead_pos = None
-    dead_vel = None
+    dead_pos = dead_vel = None
     tumble = 0.0
-    splats: list[tuple[int, int, int]] = []   # (px, py, age)
+    heading = 0.0
+    trail: list[tuple[int, int]] = []
     active_tracers: list[dict] = []
     shots = 0
     hit_shot = None
@@ -136,20 +163,36 @@ def render_intercept(
     shot_log = []
     p_near_kill = 0.0
 
+    def _screen_heading(world_pos, world_vel, pan, tilt):
+        """Nose direction in screen coords from the world velocity (stable)."""
+        try:
+            ax, ay = world_to_pixel(world_pos, pan, tilt, cam)
+            bx, by = world_to_pixel(world_pos + world_vel * dt, pan, tilt, cam)
+        except ValueError:
+            return None
+        return atan2(by - ay, bx - ax) if (abs(bx - ax) + abs(by - ay)) > 1e-6 else None
+
     for k, pos in enumerate(path):
-        frame = bg + rng.normal(0.0, 3.0, bg.shape).astype(np.float32)
-        img = np.clip(frame, 0, 255).astype(np.uint8)
+        # the sky slides opposite the camera pan/tilt -> reads as the turret panning
+        mat = np.array([[1.0, 0.0, -(pan_s - pan0) * cam.fx],
+                        [0.0, 1.0, (tilt_s - tilt0) * cam.fy]])
+        view = cv2.warpAffine(bg, mat, (width, height), borderMode=cv2.BORDER_REPLICATE)
+        view = view + rng.normal(0.0, 3.0, view.shape).astype(np.float32)
+        img = np.clip(view, 0, 255).astype(np.uint8)
 
         if not killed:
             pan_t, tilt_t, depth = world_to_angles(pos)
-            pan_s += 0.5 * (pan_t - pan_s)      # track the drone (first-order servo)
-            tilt_s += 0.5 * (tilt_t - tilt_s)
+            pan_s += 0.28 * (pan_t - pan_s)     # tracking servo: a visible lag, so the
+            tilt_s += 0.28 * (tilt_t - tilt_s)  # drone drifts in frame and the camera chases
             try:
                 px, py = world_to_pixel(pos, pan_s, tilt_s, cam)
             except ValueError:
                 writer.write(img)
                 continue
             span_px = cam.fx * wingspan_m / depth
+            h = _screen_heading(pos, vel, pan_s, tilt_s)
+            if h is not None:
+                heading = h
             in_frame = 0 <= px <= width and 0 <= py <= height
 
             # marker cadence: fire while the target is in frame and within range
@@ -172,48 +215,51 @@ def render_intercept(
                     p_near_kill = p_shot
                     dead_pos = pos.copy()
                     dead_vel = vel.astype(float).copy()
-                    splats.append((int(px), int(py), 0))
 
-            _draw_drone(img, px, py, span_px)
+            _draw_plane(img, px, py, span_px, heading)
+            if in_frame:
+                _draw_reticle(img, px, py, span_px * 0.8 + 14)
+                _text(img, "TRACK", int(px + span_px * 0.8 + 18),
+                      int(py - span_px * 0.8 - 6), (0, 230, 0))
 
-        else:  # downed: ballistic fall + tumble
+        else:  # downed: ballistic fall + tumble, paint mark, smoke trail
             dead_vel[2] -= g * dt
             dead_vel[:2] *= 0.97
             dead_pos = dead_pos + dead_vel * dt
-            tumble += 6.0 * dt
+            tumble += 7.0 * dt
             try:
                 px, py = world_to_pixel(dead_pos, pan_s, tilt_s, cam)  # frozen angles
                 depth = float(np.linalg.norm(dead_pos))
                 span_px = cam.fx * wingspan_m / depth
                 if 0 <= px <= width and 0 <= py <= height:
-                    _draw_drone_rot(img, px, py, span_px, tumble)
+                    trail.append((int(px), int(py)))
+                    _draw_plane(img, px, py, span_px, heading + tumble, colour=(70, 65, 60))
+                    cv2.circle(img, (int(px), int(py)), max(int(span_px * 0.22), 4),
+                               (60, 120, 255), -1, cv2.LINE_AA)   # paint mark on the airframe
             except ValueError:
                 pass
 
-        # tracers (paint balls flying out), then fade
+        # smoke trail behind a downed drone (older = fainter/smaller)
+        recent = trail[-14:]
+        for i, (tx, ty) in enumerate(recent):
+            cv2.circle(img, (tx, ty), 2 + i // 3, (185, 185, 185), -1, cv2.LINE_AA)
+
+        # paint balls in flight (yellow), then fade
         for tr in active_tracers:
-            age = k - tr["born"]
-            frac = min(age / 3.0, 1.0)
+            frac = min((k - tr["born"]) / 3.0, 1.0)
             tip = (int(gun_px[0] + (tr["impact"][0] - gun_px[0]) * frac),
                    int(gun_px[1] + (tr["impact"][1] - gun_px[1]) * frac))
             cv2.circle(img, tip, 3, (60, 220, 255), -1, cv2.LINE_AA)
-            if frac >= 1.0 and tr["hit"]:
-                splats.append((tr["impact"][0], tr["impact"][1], 0))
         active_tracers = [t for t in active_tracers if k - t["born"] <= 4]
 
-        # paint splats (persist)
-        for i, (sx, sy, sage) in enumerate(splats):
-            cv2.circle(img, (sx, sy), 6 + sage // 2, (60, 120, 255), -1, cv2.LINE_AA)
-            splats[i] = (sx, sy, sage + 1)
-
         # HUD
-        status = "DOWN" if killed else "TRACK/FIRE"
         rf = "rangefinder ON" if with_rangefinder else "size-only (no rangefinder)"
-        _text(img, f"{rf}   shots {shots}   {status}", 12, 26)
+        status = "DOWN" if killed else "TRACK/FIRE"
+        _text(img, f"{rf}   balls {shots}   {status}", 12, 26)
         if not killed:
             _text(img, f"range ~{float(np.linalg.norm(pos)):4.0f} m", 12, 52)
         else:
-            _text(img, f"HIT at shot {hit_shot}, range {range_at_hit} m", 12, 52,
+            _text(img, f"HIT at ball {hit_shot}, range {range_at_hit} m", 12, 52,
                   colour=(0, 220, 0))
         writer.write(img)
 
